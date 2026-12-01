@@ -5,7 +5,7 @@
 
 # This application needs only the Holoscan SDK Python wheels, so it starts from a CUDA runtime
 # image instead of the SDK development image that holoscan-cli passes as BASE_IMAGE.
-ARG CUDA_IMAGE=nvcr.io/nvidia/cuda:13.0.0-runtime-ubuntu24.04
+ARG CUDA_IMAGE=nvcr.io/nvidia/cuda:13.0.0-runtime-ubuntu24.04@sha256:95318efecfd68ab3d109da5277863257b06137c84f34a87f38de970d5cd035d3
 FROM ${CUDA_IMAGE}
 
 ARG DEBIAN_FRONTEND=noninteractive
