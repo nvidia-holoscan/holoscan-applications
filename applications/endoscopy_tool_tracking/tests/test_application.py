@@ -8,6 +8,9 @@ import subprocess
 import tempfile
 import unittest
 
+# CTest sets this to 1 when the application is built with ENDOSCOPY_ENABLE_CAE_ENCODE.
+CAE_ENCODE = os.environ.get("ENDOSCOPY_CAE_ENCODE") == "1"
+
 
 @unittest.skipUnless(os.environ.get("ENDOSCOPY_EXECUTABLE"), "requires the built application")
 class ApplicationTest(unittest.TestCase):
@@ -164,6 +167,7 @@ class ApplicationTest(unittest.TestCase):
         self.assertEqual(result.returncode, 2, result.stdout + result.stderr)
         self.assertIn("--cae", result.stderr)
 
+    @unittest.skipIf(CAE_ENCODE, "this build includes --cae encode")
     def test_cae_encode_rejected_until_multimedia_is_available(self):
         result = self.run_app(
             "--synthetic", "true", "--inference", "false", "--count", "1", "--cae", "encode"
@@ -171,10 +175,55 @@ class ApplicationTest(unittest.TestCase):
         self.assertEqual(result.returncode, 2, result.stdout + result.stderr)
         self.assertIn("holoscan-multimedia", result.stderr)
 
+    @unittest.skipIf(CAE_ENCODE, "this build includes --cae encode")
     def test_cae_encode_rejected_before_data_checks(self):
         result = self.run_app("--data", "/nonexistent", "--cae", "encode")
         self.assertEqual(result.returncode, 2, result.stdout + result.stderr)
         self.assertIn("holoscan-multimedia", result.stderr)
+
+    @unittest.skipUnless(CAE_ENCODE, "requires a build with --cae encode")
+    def test_cae_encode_requires_an_output(self):
+        result = self.run_app("--data", "/nonexistent", "--cae", "encode")
+        self.assertEqual(result.returncode, 2, result.stdout + result.stderr)
+        self.assertIn("--cae-output", result.stderr)
+
+    @unittest.skipUnless(CAE_ENCODE, "requires a build with --cae encode")
+    def test_cae_encode_option_values_are_checked(self):
+        for args, message in (
+            (("--cae-codec", "av1"), "--cae-codec"),
+            (("--cae-qp", "52"), "--cae-qp"),
+            (("--cae-output", ""), "--cae-output requires a path"),
+            (("--cae-nv12-dump", ""), "--cae-nv12-dump requires a path"),
+        ):
+            with self.subTest(args=args):
+                result = self.run_app("--cae", "encode", *args)
+                self.assertEqual(result.returncode, 2, result.stdout + result.stderr)
+                self.assertIn(message, result.stderr)
+
+    @unittest.skipUnless(CAE_ENCODE, "requires a build with --cae encode")
+    def test_cae_encode_never_overwrites_an_output(self):
+        with tempfile.NamedTemporaryFile() as existing:
+            for option in ("--cae-output", "--cae-nv12-dump"):
+                with self.subTest(option=option):
+                    args = ["--cae", "encode", "--cae-output", "/nonexistent/out.hevc"]
+                    args += [option, existing.name]
+                    result = self.run_app(*args)
+                    self.assertEqual(result.returncode, 2, result.stdout + result.stderr)
+                    self.assertIn("already exists", result.stderr)
+
+    def test_cae_encode_options_require_encode_mode(self):
+        for option, value in (
+            ("--cae-output", "x"),
+            ("--cae-nv12-dump", "x"),
+            ("--cae-codec", "h264"),
+            ("--cae-qp", "30"),
+        ):
+            with self.subTest(option=option):
+                result = self.run_app(
+                    "--synthetic", "true", "--inference", "false", "--count", "1", option, value
+                )
+                self.assertEqual(result.returncode, 2, result.stdout + result.stderr)
+                self.assertIn("--cae encode", result.stderr)
 
     def test_cae_paths_must_not_be_empty(self):
         for option in ("--cae-policy-config", "--cae-policy-dump"):

@@ -9,10 +9,9 @@
       }
     ],
     "language": "C++",
-    "version": "1.1.0",
+    "version": "1.0.0",
     "changelog": {
-      "1.0.0": "Self-contained Holoscan 5.x C++ application with real and synthetic replay modes.",
-      "1.1.0": "Add optional content-adaptive encoding policy generation (--cae policy) with InferenceToPolicyOp."
+      "1.0.0": "Self-contained Holoscan 5.x C++ application with real and synthetic replay modes."
     },
     "holoscan_sdk": {
       "minimum_required_version": "5.0.0",

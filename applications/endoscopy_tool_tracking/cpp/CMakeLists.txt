@@ -48,6 +48,17 @@ target_compile_definitions(endoscopy_tool_tracking PRIVATE
 if(ENDOSCOPY_ENABLE_VISUALIZATION)
   target_link_libraries(endoscopy_tool_tracking PRIVATE holoscan::visualization::op_holoviz)
 endif()
+# --cae encode needs an installed holoscan-multimedia package with PolicyMapToDeltaQpOp and the
+# delta-QP input of VideoEncoderOp (Holoscan SDK 5.1 or later); point CMAKE_PREFIX_PATH at it.
+option(ENDOSCOPY_ENABLE_CAE_ENCODE "Build --cae encode against holoscan-multimedia" OFF)
+target_compile_definitions(endoscopy_tool_tracking PRIVATE
+  ENDOSCOPY_ENABLE_CAE_ENCODE=$<BOOL:${ENDOSCOPY_ENABLE_CAE_ENCODE}>)
+if(ENDOSCOPY_ENABLE_CAE_ENCODE)
+  find_package(holoscan-multimedia REQUIRED CONFIG)
+  target_sources(endoscopy_tool_tracking PRIVATE rgb_to_nv12.cu)
+  target_link_libraries(endoscopy_tool_tracking PRIVATE
+    holoscan::policy_map_to_delta_qp_op holoscan::video_encoder_op)
+endif()
 set_target_properties(endoscopy_tool_tracking PROPERTIES
   RUNTIME_OUTPUT_DIRECTORY "${CMAKE_CURRENT_BINARY_DIR}/.."
   CXX_EXTENSIONS OFF CUDA_EXTENSIONS OFF)

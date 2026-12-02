@@ -134,15 +134,15 @@ timing, dimensions for synthetic tests, and timeout settings.
 ## Content-adaptive encoding policy
 
 `--cae` adds content-adaptive encoding (CAE) to the existing pipeline. The model
-decides which regions matter; a separate encoder integration later turns those
-decisions into encoder quality controls. The default, `--cae off`, builds the
-same graph and prints the same output as before.
+decides which regions matter, and `--cae encode` turns those decisions into
+per-block encoder QP offsets. The default, `--cae off`, adds no CAE operators to
+the graph.
 
 | Mode | Behavior |
 | --- | --- |
 | `off` | Default. No CAE operators are created. |
 | `policy` | Requires inference. Generates one policy map per frame, validates it, counts it toward completion, and optionally dumps it. |
-| `encode` | Rejected at startup. Encoding requires holoscan-multimedia Delta-QP support, which is not yet available. |
+| `encode` | Everything `policy` does, plus each frame is encoded with its policy map as a per-block delta-QP map. Requires a build with `ENDOSCOPY_ENABLE_CAE_ENCODE=ON`; other builds reject it at startup. See [Encoding](#encoding---cae-encode). |
 
 ```mermaid
 flowchart LR
@@ -257,6 +257,65 @@ endoscopy_tool_tracking: expected=300 consumed=300 tracked=300 inference=on verd
 endoscopy_tool_tracking: cae=policy policies=300 verdict=PASS
 ```
 
+### Encoding (`--cae encode`)
+
+`--cae encode` runs the policy pipeline and encodes every replayed frame with the
+policy map computed from it. Two branches leave the replayer and meet at the
+encoder:
+
+```mermaid
+flowchart LR
+    R[Replayer RGB] --> N[RgbToNv12Op]
+    N -->|"frame: NV12<br>device memory"| E[VideoEncoderOp]
+    R --> I[Preprocessor + recurrent inference]
+    I --> P[InferenceToPolicyOp]
+    P -->|"policy: U8<br>[60,107]"| C[PolicyMapToDeltaQpOp]
+    P --> S[CaePolicySinkOp]
+    C -->|"delta_qp: int8 grid<br>device memory"| E
+    E -->|"packets"| W[EncodedStreamWriterOp]
+```
+
+| Operator | Source | Role |
+| --- | --- | --- |
+| `RgbToNv12Op` | this application | Converts each RGB24 frame to 8-bit NV12 (BT.709, limited range) in device memory, each row padded to a 256-byte pitch. |
+| `PolicyMapToDeltaQpOp` | holoscan-multimedia | Maps each policy value to a QP offset and averages it over every 16x16 macroblock (H.264) or 32x32 coding tree block (HEVC). |
+| `VideoEncoderOp` | holoscan-multimedia | Encodes each frame at constant QP with its grid as the NVENC delta-QP map. NVENC reads the map from host memory; the encoder copies the converter's device grid to the host itself. |
+| `EncodedStreamWriterOp` | this application | Appends every access unit to the output elementary stream and counts it toward completion. |
+
+The encoder pairs frames and maps by arrival order. Every connection is
+lossless and every stage emits exactly one sample per frame, so the n-th frame is
+encoded with the n-th map. A frame reaches the encoder long before its map, which
+goes through inference, so both encoder inputs use a 16-deep blocking connection.
+That depth overrides the encoder's default input depth of 1.
+
+Build with an installed holoscan-multimedia package that provides
+`PolicyMapToDeltaQpOp` and the delta-QP input of `VideoEncoderOp` (Holoscan SDK
+5.1 or later):
+
+```bash
+cmake -S applications/endoscopy_tool_tracking -B build/endoscopy-cae \
+  -DENDOSCOPY_ENABLE_CAE_ENCODE=ON \
+  -DCMAKE_PREFIX_PATH=/path/to/holoscan-multimedia/install \
+  -DENDOSCOPY_ENABLE_VISUALIZATION=OFF
+cmake --build build/endoscopy-cae --parallel
+./build/endoscopy-cae/endoscopy_tool_tracking --data data/endoscopy --display false \
+  --cae encode --cae-output cae.hevc
+```
+
+| Option | Default | Meaning |
+| --- | --- | --- |
+| `--cae-output FILE` | required | Elementary stream to write (`.hevc` or `.h264`). Must not exist; never overwritten. |
+| `--cae-codec h264\|hevc` | `hevc` | Codec, and the grid's block size: 16x16 or 32x32. |
+| `--cae-qp N` | `28` | Constant QP, 0..51, of every block whose offset is 0. |
+| `--cae-nv12-dump FILE` | off | Also write every encoded picture as raw `yuv420p`. Must not exist. |
+
+The encode options are rejected in other modes.
+
+`--cae-policy-config` and `--cae-policy-dump` work as in `policy` mode. Each
+policy maps to a QP offset: `neutral` 0, `protect` -4, `protect_strong` -8,
+`deprioritize` +4, `deprioritize_strong` +8. Adaptive quantization and lookahead
+are off while a map is in use, and the GOP is 30 frames (IPPP).
+
 ### Frame identity and failures
 
 Every link from the replayer to the policy sink is lossless, and every stage
@@ -266,9 +325,9 @@ number unless `--repeat true` loops the video; frame 301 of a 300-frame clip is
 source frame 1. `InferenceToPolicyOp` requires the probability and mask samples
 to carry the same sequence, increasing by exactly one, and publishes it as the
 policy sample's `frame_id`. Its image header's `device_sequence` stays zero
-because that field is reserved for a sensor's own counter. A future encoder
-input will compare this `frame_id` with the frame's own identity before
-submission.
+because that field is reserved for a sensor's own counter. In `encode` mode the
+encoder pairs frames and maps by arrival order, which the lossless links and the
+one-output-per-input stages keep aligned.
 
 The policy sample, its image header and `frames.jsonl` carry the replayed
 frame's capture time. The replayer stamps each frame with its clock time. The
@@ -310,6 +369,15 @@ it, and verifies recovery from a corrupt cache. It also runs `--cae policy` with
 dumps and checks frame identity, map geometry, policy values, every view pixel
 and palette, and the dump's `README.md`. That test
 requires at least three prepared frames. GPU tests require CUDA even in a headless build.
+
+With `ENDOSCOPY_ENABLE_CAE_ENCODE=ON`, the suite also checks the RGB-to-NV12
+kernel against a BT.709 reference, including odd frame sizes and row padding,
+and the encode options. With `ENDOSCOPY_DATA_DIR` set as well, it encodes 30
+real frames three times: in HEVC with every policy `neutral`, in HEVC with every
+tool class `protect` and the background `deprioritize`, and in H.264 with the
+same mapping. It checks every frame is converted and encoded, the streams'
+parameter sets, that both HEVC runs encoded the same pictures, and that the
+second HEVC stream is smaller.
 
 Mask composition is deterministic and uses straight alpha for current HoloViz.
 It preserves tool thresholds, palette, and coordinates but is not expected to be

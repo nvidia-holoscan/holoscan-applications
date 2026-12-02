@@ -15,13 +15,16 @@ struct RunProgress {
   std::uint32_t expected{};
   bool inference{};
   bool cae_policy{};
+  bool cae_encode{};
   std::atomic<std::uint32_t> consumed{};
   std::atomic<std::uint32_t> tracked{};
   std::atomic<std::uint32_t> policies{};
+  std::atomic<std::uint32_t> encoded{};  // access units written by --cae encode
 
   void finish_if_ready(holoscan::ExecutionContext& context) const {
     if (consumed.load() == expected && (!inference || tracked.load() == expected) &&
-        (!cae_policy || policies.load() == expected)) {
+        (!cae_policy || policies.load() == expected) &&
+        (!cae_encode || encoded.load() == expected)) {
       context.request_completion();
     }
   }
