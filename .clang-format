@@ -1,5 +1,7 @@
 BasedOnStyle: Google
 ColumnLimit: 100
+# Keep SPDX copyright notices intact when they exceed the column limit.
+CommentPragmas: '^ IWYU pragma:|SPDX-FileCopyrightText:'
 IndentWidth: 2
 AccessModifierOffset: -1
 PointerAlignment: Left

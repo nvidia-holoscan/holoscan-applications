@@ -154,10 +154,22 @@ python3 .github/scripts/squash_merge.py --repo nvidia-holoscan/holoscan-applicat
 
 ## Sign off your commits
 
+We require that all contributors sign off on their commits. This certifies that
+the contribution is your original work, or you have rights to submit it under
+the same license, or a compatible license.
+
+Any contribution containing commits that are not signed-off will not be accepted.
+
 Every contribution commit must include a `Signed-off-by` trailer. Add it with:
 
 ```bash
 git commit -s -m "Describe your change"
+```
+
+This appends a trailer using your configured Git name and email address:
+
+```text
+Signed-off-by: Your Name <your@email.com>
 ```
 
 The sign-off certifies the
