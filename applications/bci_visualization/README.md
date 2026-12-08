@@ -177,11 +177,16 @@ python3 applications/bci_visualization/python/bci_visualization.py --data data/b
 ```
 
 By default the replay runs as fast as the pipeline reconstructs frames. Add
-`--replay-rate realtime` to follow the recording's timestamps (4.75 Hz for Kernel Flow).
+`--replay-rate realtime` to follow the recording's timestamps. The pinned sample
+recording's first 300 samples are spaced about 266 ms apart (3.76 Hz); the Kernel
+Flow hardware's nominal rate is 4.75 Hz.
 `--frames N` stops after N samples; `0` replays all samples. Reconstruction requires
 at least two samples: the first captures the baseline and the next produces a volume.
 `--frames 1` and recordings with fewer than two samples are rejected, including in
 compile-only mode. Run with `--help` for the other options.
+
+For measured SDK 5 performance, see the [benchmark report](benchmarks/BENCHMARK_REPORT.md).
+The [SDK 4.6 comparison](benchmarks/BENCHMARK_COMPARISON.md) provides migration context.
 
 ## Stream from a Kernel Flow headset
 
