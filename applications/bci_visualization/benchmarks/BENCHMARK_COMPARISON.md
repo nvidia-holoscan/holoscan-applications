@@ -14,10 +14,11 @@ The benchmark completed five valid 300-sample trials per SDK, GPU, and replay mo
 Holoscan SDK 5 IGX Thor measurements use the pinned volume-view application listed below.
 
 - **Upstream path:** Holoscan SDK 5 had lower median source-to-volume latency in all four IGX Thor
-  GPU/replay conditions, approximately 81–97% lower, and its observed volume
-  throughput ranged from approximately 13% lower to 38% higher. These
+  GPU/replay conditions, approximately 82–97% lower, and its observed volume
+  throughput ranged from approximately 13% lower to 39% higher. These
   are whole-path measurements that include scheduling and queueing; event logging
-  overhead differs between SDKs.
+  overhead differs between SDKs. Throughput excludes startup before the first volume
+  and includes subsequent catch-up, so it does not establish compute capacity.
 - **Frame retention:** The Holoscan SDK 5 application’s VTK visualization path
   rendered fewer distinct volumes on the RTX PRO 6000 than the 4.6 ClaraViz path,
   especially during fast replay (43% compared to 99% retention). Integrated-GPU
@@ -121,7 +122,7 @@ SDK 5 columns. Each group uses the same metric or replay-mode order.
 | Source to last observed renderer output, median | 53.26 s | 80.20 s | 35.55 s | 79.66 s |
 | ClaraViz color-buffer outputs per trial | 326–332 | 893–938 | — | — |
 | Distinct volumes rendered, median | unknown | unknown | 294 | 295 |
-| Produced volumes not displayed, median | unknown | unknown | 5 | 4 |
+| Produced volumes not rendered, median | unknown | unknown | 5 | 4 |
 | VTK redraw rate, median | — | — | 10.14 FPS | 25.82 FPS |
 | VTK copy host interval, median of trial medians | — | — | 62.25 ms | 52.47 ms |
 | VTK post-copy render host interval, median of trial medians | — | — | 46.83 ms | 25.44 ms |
@@ -160,7 +161,7 @@ median host copy intervals were 129.06–137.89 ms and median post-copy render
 intervals were 43.29–44.24 ms. This split in skipped-volume counts needs further
 investigation; a single-trial value would obscure it.
 
-An uninstrumented RTX fast control using the same EGL setting displayed 129
+An uninstrumented RTX fast control using the same EGL setting rendered 129
 volumes in a 54.2-second app run. That equals the instrumented five-trial median
 of 129, so JSONL event logging does not account for the large fast-replay skip
 count in this check. It is a single control run, not a full overhead distribution.
@@ -241,7 +242,10 @@ These values use paired source and volume event timestamps for frame IDs 1–299
 it includes upstream operator work, scheduling, and queueing, but does not isolate
 the build-RHS, normalize, solver, or conversion stages. The table shows the median
 of five per-trial medians and the median of five per-trial p95s. Volume throughput
-is the median rate across each trial, calculated over volume IDs 1–299.
+is the median of five per-trial rates, each calculated as
+`298 / ((t_volume_299 - t_volume_1) / 1e9)` using monotonic nanosecond timestamps.
+The numerator counts the 298 intervals between 299 emitted volumes. This window
+excludes startup before the first volume and includes subsequent catch-up.
 
 *Note*: latency and throughput measure different things in this pipelined application.
 Source-to-volume latency follows one sample through operator queues and processing;
@@ -262,12 +266,36 @@ event marks host-side emission rather than independently verified GPU completion
 | RTX PRO 6000 | Fast | 354 / 400 | 10.74 | 59 / 138 | 11.22 |
 | RTX PRO 6000 | Realtime | 1,088 / 1,115 | 4.56 | 31 / 32 | 3.97 |
 
+#### Realtime throughput timing audit
+
+Recalculation from the retained source and volume events for all 40 Thor trials
+reproduced the source-to-volume latency and throughput summaries above. The first
+volume was delayed in every trial; the realtime rates therefore describe a shorter
+output window than the full source-to-final-volume run. The following ranges cover
+all five Holoscan SDK 5 realtime trials per GPU. Times are relative to that trial's
+first recorded source event; each output span is calculated within its own trial.
+
+| IGX Thor GPU | First volume (s) | Last volume (s) | First-to-last volume span (s) | Median volumes/s |
+| --- | ---: | ---: | ---: | ---: |
+| Integrated | 19.178–19.451 | 82.951–86.912 | 63.773–67.460 | 4.52 |
+| RTX PRO 6000 | 4.452–14.535 | 79.565–79.568 | 65.031–75.116 | 3.97 |
+
+RTX realtime source events span 79.54 s, consistent with the recording. Integrated
+realtime source events span 82.73–86.69 s, showing that publication also fell behind
+the recording schedule. Neither GPU emitted the last volume before its final source
+sample. Delayed first volumes and subsequent catch-up explain why the output-window
+rates exceed the recording's roughly 3.76 Hz cadence. For RTX, two trials had their
+first volume at 14.21–14.54 s and three at 4.45–4.49 s, so a single startup value
+would hide the variation. The events establish these delays but do not isolate
+their cause. Holoscan SDK 4.6 realtime first volumes also arrived late: 15.18–15.93 s
+on the integrated GPU and 14.26–15.07 s on RTX.
+
 The observed source-to-volume latency was lower for Holoscan SDK 5 in all four conditions.
 Volume throughput was higher for Holoscan SDK 5 in three conditions and slightly lower on the
 RTX PRO 6000 in realtime mode. Realtime throughput is affected by source pacing and
-queued work draining, so these figures are observed run rates rather than isolated
-compute capacity. Per-trial source rates and upstream metrics are preserved in the
-underlying evidence.
+startup, catch-up, and queued work draining, so these figures are observed
+output-window rates rather than isolated compute capacity. Per-trial source rates
+and upstream metrics are preserved in the underlying evidence.
 
 The event boundary is similar across versions: source timestamps are recorded after
 publication, and volume timestamps after conversion emits the volume. Instrumentation

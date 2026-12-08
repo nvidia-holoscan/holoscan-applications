@@ -20,7 +20,10 @@ flowchart LR
 
 Source-to-volume latency includes upstream work, scheduling and queueing. Values are
 medians of the five trial medians; p95 is the median of the trial p95s. Throughput
-is measured between the first and last produced volumes. Rendered volumes count
+is measured between the first and last produced volumes, excluding startup before
+the first volume. Delayed first volumes and subsequent catch-up can make this rate
+exceed the recording cadence; see the [timing audit](BENCHMARK_COMPARISON.md#realtime-throughput-timing-audit).
+Rendered volumes count
 distinct IDs for which VTK `Render()` returned, not physical display presentation.
 
 | Platform | CPU | GPU | Replay | Source to volume median / p95 | Volumes/s | Rendered median (range), of 299 |
@@ -43,7 +46,10 @@ its measured volume rate is not an isolated compute-capacity measurement.
 Five valid trials per mode produced 299 volumes each. The median distinct volumes
 rendered were 294 fast and 295 realtime. Median source-to-render host intervals were
 246.20 ms fast and 134.46 ms realtime; median copy intervals were 62.25 ms and
-52.47 ms, respectively. These timings end when VTK `Render()` returns.
+52.47 ms, respectively. Source-to-render ends at the timestamp recorded after VTK
+`Render()` returns. The copy interval starts when the view accepts the volume and
+ends after the GPU-to-host copy and assignment into VTK's host array; it includes
+initial view configuration when needed and excludes the subsequent render.
 
 ## Evidence and interpretation
 
