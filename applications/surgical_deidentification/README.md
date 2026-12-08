@@ -127,7 +127,7 @@ alongside the compiled `de_id` binary.
 Install the pinned CLI and select the SDK image once per shell:
 
 ```sh
-uv tool install --python 3.12 holoscan-cli==5.0.0
+uv tool install --python 3.12 holoscan-cli==5.1.0
 export HOLOSCAN_CLI_BASE_IMAGE=nvcr.io/nvidia/clara-holoscan/holoscan:v5.0.0-cuda13
 ```
 

@@ -9,10 +9,10 @@ skill: start with its `SKILL.md` and load only the references it names.
 | [`holoscan-app-debug-build-run`](holoscan-app-debug-build-run/SKILL.md) | Diagnosing one concrete `holoscan` command, here or in a standalone Module, that fails, hangs, regresses, or returns wrong output |
 | [`holoscan-module-lifecycle`](holoscan-module-lifecycle/SKILL.md) | Developing and consuming external Holoscan Modules: scaffold, test, Python bindings, DEB/WHEEL packaging, clean-consumer proof, and use in this repository's applications |
 
-The skills are verified against `holoscan-cli` 5.0.0, the version pinned in
-[`requirements.txt`](../requirements.txt). The
-`references/holoscan-cli-contract.md` file in each skill records the CLI
-evidence they share.
+The skills are verified against `holoscan-cli` 5.0.0;
+[`requirements.txt`](../requirements.txt) pins the CLI that this repository
+uses. The `references/holoscan-cli-contract.md` file in each skill records the
+CLI evidence they share.
 
 ## Validation and signing
 
