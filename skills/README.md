@@ -1,15 +1,17 @@
 # Agent skills
 
-Agent skills for debugging Holoscan CLI commands and for developing,
-packaging, and consuming Holoscan Modules. Each directory is a self-contained
-skill: start with its `SKILL.md` and load only the references it names.
+Agent skills for building, running, and debugging Holoscan applications with
+the Holoscan CLI, and for developing, packaging, and consuming Holoscan
+Modules. Each directory is a self-contained skill: start with its `SKILL.md`
+and load only the references it names.
 
 | Skill | Use it for |
 | --- | --- |
-| [`holoscan-app-debug-build-run`](holoscan-app-debug-build-run/SKILL.md) | Diagnosing one concrete `holoscan` command, here or in a standalone Module, that fails, hangs, regresses, or returns wrong output |
-| [`holoscan-module-lifecycle`](holoscan-module-lifecycle/SKILL.md) | Developing and consuming external Holoscan Modules: scaffold, test, Python bindings, DEB/WHEEL packaging, clean-consumer proof, and use in this repository's applications |
+| [`holoscan-app-debug-build-run`](holoscan-app-debug-build-run/SKILL.md) | Diagnosing one concrete `holoscan` command, here or in a standalone Module or application, that fails, hangs, regresses, or returns wrong output |
+| [`holoscan-app-lifecycle`](holoscan-app-lifecycle/SKILL.md) | Creating, porting, building, running, testing, linting, and benchmarking Holoscan applications, here or as standalone projects |
+| [`holoscan-module-lifecycle`](holoscan-module-lifecycle/SKILL.md) | Developing and consuming external Holoscan Modules: scaffold, operators, demo applications, tests, Python bindings, DEB/WHEEL packaging, clean-consumer proof, and use in this repository's applications |
 
-The skills are verified against `holoscan-cli` 5.0.0;
+The skills are verified with `holoscan-cli` 5.1.0 on Python 3.12;
 [`requirements.txt`](../requirements.txt) pins the CLI that this repository
 uses. The `references/holoscan-cli-contract.md` file in each skill records the
 CLI evidence they share.

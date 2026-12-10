@@ -1,10 +1,10 @@
 ---
 name: holoscan-module-lifecycle
-description: "Develop external Holoscan Modules with the Holoscan CLI and use them in Holoscan applications: scaffold, test, Python bindings, DEB/WHEEL packaging, and clean-consumer proof."
+description: "Develop external Holoscan Modules with the Holoscan CLI and use them in apps: operators, demos, tests, bindings, DEB/WHEEL packaging, clean-consumer proof. Failures: holoscan-app-debug-build-run."
 license: Apache-2.0
 metadata:
   author: "Holoscan Team <holoscan-team@nvidia.com>"
-  compatibility: "Holoscan CLI 5.x (verified with 5.0.0); Python 3.12–3.14; packaged template requires Holoscan SDK 5.0.0 or later"
+  compatibility: "Verified with holoscan-cli 5.1.0 on Python 3.12; its packaged templates generate Holoscan SDK 5 projects"
   github-url: "https://github.com/nvidia-holoscan/holoscan-applications"
   tags:
     - holoscan
@@ -16,8 +16,9 @@ metadata:
 ## Purpose
 
 Take a reusable Holoscan Module from layout and API contract through producer,
-consumer, and clean artifact-install proof. Use `uv run holoscan` in a
-standalone module, or `holoscan` in its activated pip environment.
+consumer, and clean artifact-install proof. In a standalone module, run
+`holoscan` from its activated environment or as
+`uv run --only-group dev holoscan`.
 
 A Holoscan Module extends `holoscan::core` with operators, resources, and
 helpers for a domain capability, plus examples and tests. Core modules ship
@@ -39,8 +40,9 @@ packaging rather than guessing.
 - a reusable producer/consumer API contract rather than an ordinary app;
 - the user-provided standalone module repository, or the parent directory for
   a new one;
-- language, module/operator/package identities, minimum SDK version, license,
-  maintainer details, and requested package formats;
+- language (`cpp`, `cpp python`, or `python`), module/operator/package
+  identities, minimum SDK version, license, maintainer details, and requested
+  package formats;
 - the consuming application, if any, such as one in a holoscan-applications
   checkout;
 - finite producer, consumer, and artifact acceptance checks.
@@ -51,8 +53,10 @@ catalog for the destination skill. Route a concrete failing or wrong
 `holoscan` command to `holoscan-app-debug-build-run`. If the matching skill is
 unavailable, preserve the handoff context and name the skill to install
 instead of broadening this workflow. An ordinary application without a
-reusable module API is outside this skill; follow the target repository's own
-guidance, such as `README.md` and `CONTRIBUTING.md` in holoscan-applications.
+reusable module API, inside or outside holoscan-applications, is outside this
+skill; follow the target repository's own guidance, such as `README.md` and
+`CONTRIBUTING.md` in holoscan-applications, or a generated application's
+`README.md`. Demo applications that ship inside a module belong here.
 
 ## Prerequisites
 
@@ -100,52 +104,69 @@ block an explicitly headless consumer.
 4. **Scaffold with the packaged template.** Follow the uv-first creation
    sequence in the development reference, from a parent directory outside any
    application checkout. Preview and run the same non-interactive
-   `holoscan create` command with explicit language (`cpp`, or `cpp python` to
-   add Python bindings) and agreed metadata. Always specify
+   `holoscan create` command with explicit language (`cpp`; `cpp python` to
+   add Python bindings; or `python` for Python-implemented operators, which
+   CLI 5.0.0 rejects) and agreed metadata. Always specify
    `--context holoscan_version=<agreed-sdk-floor>` to override configured or
-   template defaults; the template requires 5.0.0 or later, and its preview
-   does not check that floor. Examples explicitly select 5.0.0; use the agreed
-   SDK floor for the actual module. No launcher or holoscan-applications
-   checkout is required. Preserve existing Git state;
+   template defaults; the verified template rejects SDK floors below 5.0.0,
+   and its preview does not check that floor, so confirm the agreed floor is
+   5.0.0 or later before the preview. Examples explicitly select 5.0.0; use
+   the agreed SDK floor for the actual module. No launcher or
+   holoscan-applications checkout is required. Preserve existing Git state;
    reject populated destinations. Inspect generated files and Git status
    before continuing.
 5. **Implement the smallest public contract.** Validate metadata, expose one
-   useful operator/API, add deterministic tests, and add a finite demo that
-   consumes the same public surface as another project. Keep demo policy out of
-   the reusable operator.
+   useful operator/API, add deterministic tests, and keep a finite demo that
+   consumes the same public surface as another project. Add further demo
+   applications from the module root with the packaged application template
+   through an isolated `uvx --from 'holoscan-cli[create]'`, which leaves the
+   module's CLI pins unchanged, also in a module created by CLI 5.0.0; follow
+   the development reference, including its `enable_testing()` order. Keep
+   demo policy out of the reusable operator.
 6. **Build and test honestly.** Preview and run container-first module and demo
-   commands, passing `--language cpp` or `--language python` when a project
-   declares both. The module's `test` runs its repository-wide suite; combine
-   it with focused pytest or CTest targets and report the scope.
-7. **Prove a real consumer.** An application consumes the installed package
+   commands with an explicit `--language`: a project may declare both, and a
+   C++-only module's name also matches its package project. The module's
+   `test` runs its repository-wide suite; combine it with focused pytest or
+   CTest targets and report the scope.
+7. **Prove a real consumer.** A C++ application consumes the installed package
    with `find_package(holoscan-<name> CONFIG REQUIRED)` and
    `holoscan::<module_slug>`. In holoscan-applications, a metadata dependency
    alone neither fetches nor builds the module; follow the
    [application consumer procedure](references/module-consumer-packaging.md#consume-from-an-application-in-holoscan-applications)
    and do not change the shared root CMake without maintainer agreement. For
-   Python bindings, import from the exact build tree or install the
-   `holoscan-<name>-python` component into a task-owned prefix; follow the
-   [Python consumer cleanup procedure](references/module-consumer-packaging.md#python-bindings-consumer):
-   record the interpreter, build directory, prefix, and installed paths, always
-   remove the task-owned prefix after the consumer attempt, and verify it is
-   absent. The packaged template stages no editable-import hooks, so do not
-   substitute `install --dev`. If cleanup fails, stop using that environment
-   and report incomplete cleanup; a missing debugging skill does not permit
-   continuing to package or publish. Discard a task-owned disposable
-   environment only under existing cleanup authorization; a shared environment
-   needs the owner’s repair decision.
+   Python, prove `import holoscan.<module_slug>` through one recorded path in
+   the [Python consumer procedure](references/module-consumer-packaging.md#python-consumer):
+   an `install <module> --dev` registration of the exact build (verified with
+   CLI 5.1.0), the module's Python component installed into a task-owned
+   prefix, or the wheel in a fresh environment. A `--dev` registration proves
+   only the build tree, so prefer the installed component or the wheel when an
+   installed artifact must be proved. A module created by CLI 5.0.0 imports as
+   `holoscan_<module_slug>` and supports only the installed component. Record
+   the interpreter, build directory, and registration or prefix; always
+   remove that registration or prefix after the consumer attempt, also when it
+   fails, and verify it is gone. If cleanup fails, run nothing more in that
+   environment, do not package or publish, and report incomplete cleanup with
+   the leftover path; a missing debugging skill does not change that. Discard
+   a task-owned disposable environment only if the user has already
+   authorized that cleanup; otherwise leave it and report its path. A shared
+   environment needs the owner’s repair decision.
 8. **Package only after behavior proof.** Preview and build the requested
    artifacts, inspect identity/metadata/dependencies/payload, and install each
    format in a clean artifact-only consumer with an import/link and finite
-   smoke check. The packaged template produces a C++-only DEB and no wheel;
-   request WHEEL only for a module whose own `pyproject.toml` builds one. For
-   DEB, verify the declared `holoscan` Debian dependency in the consumer’s
-   package database: a successful Python import or C++ build is insufficient.
-   If it is absent, report DEB installation unverified and follow the
-   [DEB prerequisite guidance](references/module-consumer-packaging.md#package-and-inspect);
+   smoke check. A 5.1.0 `cpp` module builds a DEB; `cpp python`, a C++-only
+   DEB and a wheel; `python`, only a wheel. A module created by CLI 5.0.0
+   builds only a DEB, also with `cpp python`; no DEB carries the Python
+   bindings, so step 7's installed component is their only proof. A wheel
+   needs Python 3.12 or later, and its `holoscan-core-cu13` dependency needs
+   glibc 2.39 or newer. For DEB, verify
+   the declared `holoscan` Debian dependency in the consumer’s package
+   database: a successful Python import or C++ build is insufficient. If it is
+   absent, report DEB installation unverified and follow the
+   [DEB prerequisite guidance](references/module-consumer-packaging.md#clean-consumer-proof);
    do not force dependency checks or claim archive extraction proves installability.
-9. **Validate and hand off.** Rerun producer and clean-consumer checks,
-   `git diff --check`, and final status. In a dirty checkout, restrict
+9. **Validate and hand off.** Rerun the producer and clean-consumer checks
+   that could run, keep blocked ones reported as unverified, and run
+   `git diff --check` and final status. In a dirty checkout, restrict
    auto-fixing lint to task paths; before a requested commit, validate the
    exact candidate change with the full lint required by that repository's
    guidance, in a clean disposable checkout. If the required commands cannot
@@ -155,14 +176,19 @@ block an explicitly headless consumer.
 
 ## Troubleshooting
 
-If a CLI command fails, stop the happy path and hand off its exact command,
-revision, dirty state, inputs, and observed result to
-`holoscan-app-debug-build-run`.
+If an effect-bearing CLI command fails, or a failed read-only diagnostic
+blocks a required capability, stop the happy path. Complete any cleanup the
+current step guarantees, such as step 7's consumer cleanup, then hand off the
+exact command, revision, dirty state, inputs, and observed result to
+`holoscan-app-debug-build-run`. If that skill is unavailable, report the
+same context and name the skill to install.
 
 ## Examples
 
 - Scaffold and package a reusable operator with clean-consumer proof: use this
   skill.
+- Add a demo application inside a module, or package a Python-implemented
+  module as a wheel: use this skill.
 - Package an ordinary app or diagnose a failing build: route out of this skill.
 
 ## Limitations

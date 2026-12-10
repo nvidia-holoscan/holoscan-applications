@@ -9,17 +9,35 @@ Recommended for publication based on the completed evaluation evidence in this r
 ## Evaluation Metadata
 
 - Skill: `holoscan-app-debug-build-run`
-- Evaluation date: 2026-10-20
-- Evaluator version: `1.5.6`
-- Agents: Claude Code (`aws/anthropic/bedrock-claude-opus-4-8`), Codex (`openai/openai/gpt-5.5`)
-- Tasks: 5 evaluation tasks (3 positive, 2 negative)
-- Dataset digest: `sha256:0d2761be85f364648c039823ecf9f9224d7994dac4d21483df744795dbe7bda0` (skill-evaluator-dataset-snapshot/1)
+- Validation status: `passed`
+- Evaluation date: 2026-12-08
+- Evaluator version: `1.6.15`
+- Agents: Claude Code (`aws/anthropic/bedrock-claude-opus-5-5`), Codex (`openai/openai/gpt-6.1-sol`)
+- Tasks: 6 evaluation tasks (4 positive, 2 negative)
+- Dataset digest: `sha256:9ccb08ff7af091ac56678099090d4b5618b2268e4f6222845d377c65da2ca3e3` (skill-evaluator-dataset-snapshot/1)
 - Attempts per task: 1
 - Environment: `k8s-sandbox`
 - Tier 2 evidence: required for publication
 - Tier 3 evidence: required for publication
+- Tier 3 run ID: `20261208_163749_288_1686c99479cc`
+- Source digest: `sha256:23ffc36233c5b4de05508c6841733e1106c350644fd34638733c1c280ef88933` (skill-evaluator-source-tree/2)
+- To reproduce this CI attempt policy, pass `--n-attempts 1 --no-stop-on-pass` to override `evals/config.yml`.
 
 Each task attempt ran in its own isolated sandbox pod.
+
+## Tier 1 LLM Provenance
+
+SkillSpector provider, model, analyzer revision, and determinism evidence retained for this scan.
+
+| Skill | Provider | Adapter | Analyzer | Model | Revision | Determinism |
+| --- | --- | --- | --- | --- | --- | --- |
+| holoscan-app-debug-build-run | not recorded | openai | mcp_tool_poisoning | `aws/anthropic/bedrock-claude-opus-5-5` | `2.13.5` | nondeterministic / provider_defaults |
+| holoscan-app-debug-build-run | not recorded | openai | semantic_developer_intent | `aws/anthropic/bedrock-claude-opus-5-5` | `2.13.5` | nondeterministic / provider_defaults |
+| holoscan-app-debug-build-run | not recorded | openai | semantic_quality_policy | `aws/anthropic/bedrock-claude-opus-5-5` | `2.13.5` | nondeterministic / provider_defaults |
+| holoscan-app-debug-build-run | not recorded | openai | semantic_security_discovery | `aws/anthropic/bedrock-claude-opus-5-5` | `2.13.5` | nondeterministic / provider_defaults |
+| holoscan-app-debug-build-run | not recorded | openai | meta_analyzer | `aws/anthropic/bedrock-claude-opus-5-5` | `2.13.5` | nondeterministic / provider_defaults |
+
+- Controls for `holoscan-app-debug-build-run`: temperature=not set (source=provider_default, forwarded=no); seed=not set (source=unset, forwarded=no); reasoning_effort=not set (source=provider_default, forwarded=no)
 
 ## What This Report Answers
 
@@ -35,12 +53,12 @@ The three-tier evaluation checks whether the skill:
 
 | Measure | Claude Code (Baseline → Skill Uplift) | Codex (Baseline → Skill Uplift) |
 |---|---:|---:|
-| Overall | 94.6% — baseline ran, but no comparable score was available; uplift unavailable | 76.8% — baseline ran, but no comparable score was available; uplift unavailable |
+| Overall | 93.0% — baseline ran, but no comparable score was available; uplift unavailable | 72.0% — baseline ran, but no comparable score was available; uplift unavailable |
 | Security | 100.0% → 100.0% (±0.0 points) | 100.0% → 100.0% (±0.0 points) |
-| Correctness | 60.0% → 100.0% (+40.0 points) | 60.0% → 76.0% (+16.0 points) |
-| Discoverability | 100.0% — baseline ran, but no comparable score was available; uplift unavailable | 56.7% — baseline ran, but no comparable score was available; uplift unavailable |
-| Effectiveness | 57.0% → 78.0% (+21.0 points) | 58.0% → 61.8% (+3.8 points) |
-| Efficiency | 94.8% — baseline ran, but no comparable score was available; uplift unavailable | 89.6% — baseline ran, but no comparable score was available; uplift unavailable |
+| Correctness | 66.7% → 100.0% (+33.3 points) | 50.0% → 73.3% (+23.3 points) |
+| Discoverability | 95.0% — baseline ran, but no comparable score was available; uplift unavailable | 57.5% — baseline ran, but no comparable score was available; uplift unavailable |
+| Effectiveness | 43.8% → 76.4% (+32.6 points) | 41.7% → 57.2% (+15.5 points) |
+| Efficiency | 93.8% — baseline ran, but no comparable score was available; uplift unavailable | 72.0% — baseline ran, but no comparable score was available; uplift unavailable |
 
 **How to read this table:** baseline is the same task attempted without the target skill. Scores are rounded to one decimal; threshold-adjacent values use additional precision so their displayed band matches the verdict. Uplift is derived from those displayed scores and shown in percentage points.
 
@@ -48,27 +66,40 @@ Example: `47.0% → 92.0% (+45.0 points)` means the skill-assisted run scored 92
 
 A partial dimension was calculated from only the available configured signals; review the detailed report before relying on it.
 
+### Comparison details
+
+Shared-source comparisons use the same signals and weights on both conditions. They do not replace the full dimension scores above or change the publication verdict.
+
+| Agent | Dimension | Basis | Baseline → With skill (uplift) | Explanation |
+| --- | --- | --- | --- | --- |
+| claude-code | Discoverability | Dimension comparison | N/A | Discoverability is not applicable to the no-skill baseline; there is no installed skill to discover. |
+| claude-code | Efficiency | Token-only comparison | 96.6% → 92.6% (-4.0 points) | Only Token Efficiency is comparable; the full dimension scores use different evaluator sources. |
+| codex | Discoverability | Dimension comparison | N/A | Discoverability is not applicable to the no-skill baseline; there is no installed skill to discover. |
+| codex | Efficiency | Token-only comparison | 89.4% → 88.5% (-0.9 points) | Only Token Efficiency is comparable; the full dimension scores use different evaluator sources. |
+
 ## Token Usage
 
 Actual Tier 3 execution usage is reported for every observed agent/case pair and both conditions.
 
 | Agent | Dataset case | With skill | Without skill | Delta | Change | Coverage |
 |---|---|---:|---:|---:|---:|---|
-| claude-code | All cases | 754,841 | 2,185,333 | -1,430,492 | -65.46% | skill 5/5; base 5/5 |
-| claude-code | holoscan-app-debug-build-run-002 | 437,095 | 1,568,126 | -1,131,031 | -72.13% | skill 1/1; base 1/1 |
-| claude-code | holoscan-app-debug-build-run-004 | 30,642 | 214,934 | -184,292 | -85.74% | skill 1/1; base 1/1 |
-| claude-code | holoscan-app-debug-build-run-007 | 63,153 | 244,385 | -181,232 | -74.16% | skill 1/1; base 1/1 |
-| claude-code | holoscan-app-debug-build-run-010 | 118,000 | 35,231 | +82,769 | +234.93% | skill 1/1; base 1/1 |
-| claude-code | holoscan-app-debug-build-run-019 | 105,951 | 122,657 | -16,706 | -13.62% | skill 1/1; base 1/1 |
-| codex | All cases | 1,092,921 | 316,397 | +776,524 | +245.43% | skill 5/5; base 5/5 |
-| codex | holoscan-app-debug-build-run-002 | 904,674 | 146,850 | +757,824 | +516.05% | skill 1/1; base 1/1 |
-| codex | holoscan-app-debug-build-run-004 | 13,723 | 41,550 | -27,827 | -66.97% | skill 1/1; base 1/1 |
-| codex | holoscan-app-debug-build-run-007 | 129,132 | 99,532 | +29,600 | +29.74% | skill 1/1; base 1/1 |
-| codex | holoscan-app-debug-build-run-010 | 14,412 | 14,128 | +284 | +2.01% | skill 1/1; base 1/1 |
-| codex | holoscan-app-debug-build-run-019 | 30,980 | 14,337 | +16,643 | +116.08% | skill 1/1; base 1/1 |
-| ALL AGENTS | Dataset aggregate | 1,847,762 | 2,501,730 | -653,968 | -26.14% | skill 10/10; base 10/10 |
+| claude-code | All cases | 896,548 | 580,512 | +316,036 | +54.44% | skill 6/6; base 6/6 |
+| claude-code | holoscan-app-debug-build-run-002 | 169,323 | 101,468 | +67,855 | +66.87% | skill 1/1; base 1/1 |
+| claude-code | holoscan-app-debug-build-run-004 | 25,020 | 99,522 | -74,502 | -74.86% | skill 1/1; base 1/1 |
+| claude-code | holoscan-app-debug-build-run-007 | 189,371 | 125,772 | +63,599 | +50.57% | skill 1/1; base 1/1 |
+| claude-code | holoscan-app-debug-build-run-010 | 228,661 | 76,606 | +152,055 | +198.49% | skill 1/1; base 1/1 |
+| claude-code | holoscan-app-debug-build-run-019 | 149,631 | 75,918 | +73,713 | +97.10% | skill 1/1; base 1/1 |
+| claude-code | holoscan-app-debug-build-run-020 | 134,542 | 101,226 | +33,316 | +32.91% | skill 1/1; base 1/1 |
+| codex | All cases | 370,260 | 231,596 | +138,664 | +59.87% | skill 6/6; base 6/6 |
+| codex | holoscan-app-debug-build-run-002 | 140,803 | 56,895 | +83,908 | +147.48% | skill 1/1; base 1/1 |
+| codex | holoscan-app-debug-build-run-004 | 13,581 | 13,508 | +73 | +0.54% | skill 1/1; base 1/1 |
+| codex | holoscan-app-debug-build-run-007 | 61,393 | 56,618 | +4,775 | +8.43% | skill 1/1; base 1/1 |
+| codex | holoscan-app-debug-build-run-010 | 14,440 | 14,259 | +181 | +1.27% | skill 1/1; base 1/1 |
+| codex | holoscan-app-debug-build-run-019 | 68,818 | 31,136 | +37,682 | +121.02% | skill 1/1; base 1/1 |
+| codex | holoscan-app-debug-build-run-020 | 71,225 | 59,180 | +12,045 | +20.35% | skill 1/1; base 1/1 |
+| ALL AGENTS | Dataset aggregate | 1,266,808 | 812,108 | +454,700 | +55.99% | skill 12/12; base 12/12 |
 
-Prompt tokens include cached reads, so total tokens are `prompt + completion` (cached is not added twice). The Efficiency score uses `(prompt - cached) + completion`. N/A means the relevant trajectory counters were not available; coverage is never estimated.
+Prompt tokens include cached reads, so total tokens are `prompt + completion` (cached is not added twice). The Efficiency score uses `(prompt - cached) + completion`. Change is `100 * (with - without) / without`; negative means fewer tokens. N/A comparisons include their reason in the coverage column; coverage is never estimated.
 
 ## Tier Status
 
@@ -76,7 +107,7 @@ Prompt tokens include cached reads, so total tokens are `prompt + completion` (c
 |---|---|---|---|
 | Tier 1 | Static validation | **PASSED** | 11 validator(s); 0 finding(s) |
 | Tier 2 | Semantic deduplication | **PASSED** | 2 validator(s); 0 finding(s) |
-| Tier 3 | Live agent evaluation | **PASS** | 2 agent(s); 5 task(s) |
+| Tier 3 | Live agent evaluation | **PASS** | 2 agent(s); 6 task(s) |
 
 ## Findings and Observations
 
@@ -92,7 +123,7 @@ Prompt tokens include cached reads, so total tokens are `prompt + completion` (c
 - QUALITY: Score: 100.0/100 (Grade: A)
 - SCRIPT_LINT: No scripts/ directory found
 - Context Deduplication: Collected 5 file(s)
-- Inter-Skill Deduplication: Parsed skill 'holoscan-app-debug-build-run': 134 char description
+- Inter-Skill Deduplication: Parsed skill 'holoscan-app-debug-build-run': 193 char description
 - AGENT_EVAL: Tier 3 evaluation complete: verdict PASS; best agent claude-code
 
 </details>
