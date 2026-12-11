@@ -134,12 +134,14 @@ caches, artifacts, privileges, or environments.
    `python .github/scripts/holoscan_ci.py` after metadata, mode,
    registration, or test changes. In a standalone Module, `test` is
    repository-wide, so also check declared operators, demos, and the consumer.
-   For a standalone application, rerun its finite `ci` mode and tests. Run
-   `git diff --check` in a Git project.
+   For a standalone application, rerun its finite `ci` mode when it declares
+   one, otherwise its documented finite acceptance check, and its focused
+   tests. Run `git diff --check` in a Git project.
 10. **Validate requested commits.** In a dirty checkout, restrict auto-fixing
     lint to task paths. Before a requested commit, validate the exact candidate
-    change with the repository-required full lint in a clean disposable
-    checkout. If it passes without changing files, this check is complete.
+    change, with new files staged, using the repository-required full lint in
+    a clean disposable checkout. If it passes without changing files, this
+    check is complete.
     Otherwise inspect its auto-fixes and rerun the same full lint at most
     once; if that rerun fails or changes files again, stop and report the
     remaining diff and failures. Sign off holoscan-applications commits with

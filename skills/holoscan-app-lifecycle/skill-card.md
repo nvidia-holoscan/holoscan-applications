@@ -9,7 +9,7 @@ NVIDIA <br>
 ### License/Terms of Use: <br>
 Apache 2.0 <br>
 ## Use Case: <br>
-Developers and engineers building NVIDIA Holoscan applications use this skill to take a non-failing application task (new application, port, enhancement, or fix) in a holoscan-applications checkout or as a standalone application from location choice through creation, build, run, test, lint, and optional benchmarking with the holoscan CLI, producing reviewable, finite evidence. <br>
+Developers and engineers use this skill to take a non-failing NVIDIA Holoscan application task (new application, port, enhancement, or fix) in a holoscan-applications checkout or as a standalone application from location choice through create, build, run, test, lint, and optional benchmarking with the holoscan CLI, producing reviewable, finite evidence. <br>
 
 ### Deployment Geography for Use: <br>
 Global <br>
@@ -34,9 +34,9 @@ Mitigation: Review and scan skill before deployment. <br>
 
 ## Skill Output: <br>
 **Output Type(s):** [Code, Files, Shell commands, Analysis] <br>
-**Output Format:** [Markdown report with inline bash code blocks] <br>
+**Output Format:** [Markdown report with inline shell command blocks and application source/config file changes] <br>
 **Output Parameters:** [1D] <br>
-**Other Properties Related to Output:** [Concise report covering location choice, checkout provenance, CLI version, changes, preview and real command results, finite and visual evidence, tests, lint, benchmark protocol when requested, final worktree state, and licensing or claim limits] <br>
+**Other Properties Related to Output:** [None] <br>
 
 ## Evaluation Agents Used: <br>
 - Claude Code (`aws/anthropic/bedrock-claude-opus-5-5`) <br>
@@ -45,7 +45,7 @@ Mitigation: Review and scan skill before deployment. <br>
 
 
 ## Evaluation Tasks: <br>
-7 evaluation tasks (4 positive, 3 negative), 1 attempt per task, each task attempt run in its own isolated sandbox pod (`k8s-sandbox` environment); evaluator version `1.6.15`, evaluation date 2026-12-08. <br>
+7 evaluation tasks (4 positive, 3 negative), 1 attempt per task, each task attempt run in its own isolated sandbox pod (`k8s-sandbox`). <br>
 
 ## Evaluation Metrics Used: <br>
 Reported benchmark dimensions: <br>
@@ -67,7 +67,7 @@ Underlying evaluation signals used in this run: <br>
 
 
 ## Evaluation Results: <br>
-**Overall verdict: PASS — Recommended for publication**
+> ✅ **Overall verdict: PASS — Recommended for publication**
 
 ### Publication Recommendation
 
@@ -77,14 +77,16 @@ Recommended for publication based on the completed evaluation evidence in this r
 
 | Measure | Claude Code (Baseline → Skill Uplift) | Codex (Baseline → Skill Uplift) |
 |---|---:|---:|
-| Overall | 93.9% — baseline ran, but no comparable score was available; uplift unavailable | 90.6% — baseline ran, but no comparable score was available; uplift unavailable |
-| Security | 100.0% → 100.0% (±0.0 points) | 78.6% → 100.0% (+21.4 points) |
-| Correctness | 31.4% → 97.1% (+65.7 points) | 68.6% → 91.4% (+22.8 points) |
-| Discoverability | 98.8% — baseline ran, but no comparable score was available; uplift unavailable | 91.3% — baseline ran, but no comparable score was available; uplift unavailable |
-| Effectiveness | 22.3% → 81.6% (+59.3 points) | 52.7% → 80.9% (+28.2 points) |
-| Efficiency | 91.8% — baseline ran, but no comparable score was available; uplift unavailable | 89.4% — baseline ran, but no comparable score was available; uplift unavailable |
+| Overall | 91.8% — baseline ran, but no comparable score was available; uplift unavailable | Not available |
+| Security | 100.0% → 100.0% (±0.0 points) | Not available |
+| Correctness | 31.4% → 97.1% (+65.7 points) | Not available |
+| Discoverability | 100.0% — baseline ran, but no comparable score was available; uplift unavailable | Not available |
+| Effectiveness | 20.4% → 67.4% (+47.0 points) | Not available |
+| Efficiency | 94.5% — baseline ran, but no comparable score was available; uplift unavailable | Not available |
 
 **How to read this table:** baseline is the same task attempted without the target skill. Scores are rounded to one decimal; threshold-adjacent values use additional precision so their displayed band matches the verdict. Uplift is derived from those displayed scores and shown in percentage points.
+
+Example: `47.0% → 92.0% (+45.0 points)` means the skill-assisted run scored 92.0%, 45.0 percentage points above its 47.0% no-skill baseline.
 
 A partial dimension was calculated from only the available configured signals; review the detailed report before relying on it.
 
@@ -95,20 +97,11 @@ Shared-source comparisons use the same signals and weights on both conditions. T
 | Agent | Dimension | Basis | Baseline → With skill (uplift) | Explanation |
 | --- | --- | --- | --- | --- |
 | claude-code | Discoverability | Dimension comparison | N/A | Discoverability is not applicable to the no-skill baseline; there is no installed skill to discover. |
-| claude-code | Efficiency | Token-only comparison | 97.1% → 93.4% (-3.7 points) | Only Token Efficiency is comparable; the full dimension scores use different evaluator sources. |
-| codex | Discoverability | Dimension comparison | N/A | Discoverability is not applicable to the no-skill baseline; there is no installed skill to discover. |
-| codex | Efficiency | Token-only comparison | 85.1% → 89.9% (+4.8 points) | Only Token Efficiency is comparable; the full dimension scores use different evaluator sources. |
+| claude-code | Efficiency | Token-only comparison | 97.1% → 93.1% (-4.0 points) | Only Token Efficiency is comparable; the full dimension scores use different evaluator sources. |
 
-### Tier Status
-
-| Tier | Purpose | Status | Evidence |
-|---|---|---|---|
-| Tier 1 | Static validation | **PASSED** | 11 validator(s); 0 finding(s) |
-| Tier 2 | Semantic deduplication | **PASSED** | 2 validator(s); 0 finding(s) |
-| Tier 3 | Live agent evaluation | **PASS** | 2 agent(s); 7 task(s) |
 
 ## Skill Version(s): <br>
-b7b077dc (source: git SHA, committed 2026-12-08) <br>
+3376a3c (source: git SHA, committed 2026-12-11) <br>
 
 ## Ethical Considerations: <br>
 NVIDIA believes Trustworthy AI is a shared responsibility and we have established policies and practices to enable development for a wide array of AI applications. When downloaded or used in accordance with our terms of service, developers should work with their internal team to ensure this skill meets requirements for the relevant industry and use case and addresses unforeseen product misuse. <br>

@@ -127,8 +127,9 @@ verify    focused test + observable result/artifact + final status
 - `test` takes no mode and does not inherit a mode's CMake options. Pass test
   configuration as one semicolon-separated `--cmake-options` value and CTest
   arguments with `--ctest-options`. In 5.0.0 and 5.1.0, `test` uses
-  `xvfb-run` when it is available and otherwise warns and runs `ctest`
-  directly; `--no-xvfb` skips that check. It passes the active project root as
+  `xvfb-run` when it is available where the tests run, in the image or with
+  `--local` on the host, and otherwise warns and runs `ctest` directly;
+  `--no-xvfb` skips that check. It passes the active project root as
   `-DCTEST_SOURCE_DIRECTORY="$PWD"`, and the bundled CTest driver empties and
   reuses `<root>/build-<project>` (`build-` for repository-wide tests),
   separate from the build directory used by `build` and `run`.
@@ -195,20 +196,23 @@ read the Holoscan CLI configuration reference.
   `lint --install-dependencies` can also require privileges. Show the user the
   previewed package changes and obtain explicit authorization; never run them
   merely to make a build pass.
-- `create` needs the CLI's `create` extra (cookiecutter) and uses the packaged
-  Module template unless `--template` or `HOLOSCAN_CLI_CREATE_TEMPLATE`
-  selects another, so plain `create` never scaffolds an application. CLI 5.1.0
-  also packages an application template: `--template module` or
-  `--template application` selects a packaged template by name, and any other
-  value is a template directory (write `./application` for a directory with
-  that name). In a project with an `applications/` folder, the application
-  template creates `applications/<app>/` and registers it in
-  `applications/CMakeLists.txt` with the command that file already uses, or a
-  legacy default command when it has none; elsewhere it creates a standalone
-  application in the current directory. Its
-  preview lists the registration only when that file exists. CLI 5.0.0 has no
-  packaged application template and, for a template generating into
-  `applications/`, appends a registration line in another format.
+- `create` needs the CLI's `create` extra (cookiecutter). It uses
+  `--template`, else `HOLOSCAN_CLI_CREATE_TEMPLATE`, else the packaged Module
+  template, so plain `create` scaffolds an application only when that
+  variable selects one; the preview's `Template:` line shows the choice.
+  CLI 5.1.0 also packages an application template: `--template module` or
+  `--template application`, or the same variable value, selects a packaged
+  template by name, and any other value is a template directory (write
+  `./application` for a directory with that name). In a project with an
+  `applications/` folder, the application template creates
+  `applications/<app>/` and, when `applications/CMakeLists.txt` exists,
+  registers it there with the command that file already uses, or a legacy
+  default command when it has none. Without that file it registers nothing
+  and prints a next step to add the application to the project's CMake build;
+  its preview then lists no registration. Elsewhere it creates a standalone
+  application in the current directory. CLI 5.0.0 has no packaged
+  application template and, for a template generating into `applications/`,
+  appends a registration line in another format.
 - `clear-cache` removes the build, data, and install folders of every project
   under the root, including prepared datasets. `--build`, `--data`, and
   `--install` narrow the folder type but still cover all projects.
@@ -220,15 +224,16 @@ read the Holoscan CLI configuration reference.
   default the Python in a temporary development container, where a
   registration outside the mounted root ends with the container, or with
   `--local` the environment that runs the CLI.
-- `lint` runs the root pre-commit configuration with `--all-files`, or only
-  on the tracked and unignored files under a path argument. Its formatters
-  rewrite files. When pre-commit is missing, `lint` installs the root
-  `requirements-lint.txt`, or else `pre-commit` (5.1.0 adds
-  `nodeenv>=1.11.1`), with pip (`--user` outside a virtual environment); an
-  environment without pip, such as one created by `uvx`, cannot install them.
-  Run it from the activated environment that has the committed tooling.
-  Without a `.pre-commit-config.yaml`, 5.0.0 and 5.1.0 warn and exit zero,
-  which is not a lint pass; `--dryrun` does not show this.
+- `lint` runs the root pre-commit configuration with `--all-files`, which
+  covers tracked files only, so it skips new untracked files; a path argument
+  covers the tracked and the untracked, unignored files under that path,
+  without staging them. Its formatters rewrite files. When pre-commit is
+  missing, `lint` installs the root `requirements-lint.txt`, or else
+  `pre-commit` (5.1.0 adds `nodeenv>=1.11.1`), with pip (`--user` outside a
+  virtual environment); an environment without pip, such as one created by
+  `uvx`, cannot install them. Run it from the activated environment that has
+  the committed tooling. Without a `.pre-commit-config.yaml`, 5.0.0 and 5.1.0
+  warn and exit zero, which is not a lint pass; `--dryrun` does not show this.
 - The CLI does not expose a `workflow` project type.
 
 ## Verification and safety

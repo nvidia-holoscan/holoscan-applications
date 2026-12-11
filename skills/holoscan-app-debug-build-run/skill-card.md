@@ -1,5 +1,5 @@
 ## Description: <br>
-Use when a concrete holoscan command fails, hangs, regresses, or returns wrong output in holoscan-applications or a standalone Module or app. <br>
+Use when a concrete holoscan command fails, hangs, regresses, or returns wrong output in holoscan-applications or a standalone Module or app. Non-failing Module work: holoscan-module-lifecycle. <br>
 
 This skill is ready for commercial/non-commercial use. <br>
 
@@ -9,7 +9,7 @@ NVIDIA <br>
 ### License/Terms of Use: <br>
 Apache 2.0 <br>
 ## Use Case: <br>
-Developers and engineers working in an NVIDIA holoscan-applications checkout, a standalone Holoscan Module, or a standalone Holoscan application use this skill to turn one concrete failing, hanging, regressed, or wrong-output `holoscan` CLI command into a minimally fixed, reproducible passing command with focused regression proof. <br>
+Developers and engineers working with NVIDIA Holoscan use this skill to turn one concrete failing, hanging, regressed, or semantically wrong `holoscan` CLI command in a holoscan-applications checkout, standalone Module, or standalone application into a minimally fixed, reproducible passing command with focused regression proof. <br>
 
 ### Deployment Geography for Use: <br>
 Global <br>
@@ -25,18 +25,18 @@ Risk: Review before execution as proposals could introduce incorrect or misleadi
 Mitigation: Review and scan skill before deployment. <br>
 
 ## Reference(s): <br>
-- [Holoscan CLI contract](references/holoscan-cli-contract.md) <br>
-- [Holoscan CLI configuration](references/holoscan-cli-configuration.md) <br>
 - [Holoscan CLI debugging workflow](references/debug-workflow.md) <br>
-- [Version-sensitive diagnostic priors](references/known-issues.md) <br>
+- [Holoscan CLI configuration](references/holoscan-cli-configuration.md) <br>
+- [Holoscan CLI contract](references/holoscan-cli-contract.md) <br>
+- [Version-sensitive diagnostic priors (known issues)](references/known-issues.md) <br>
 - [nvidia-holoscan/holoscan-applications](https://github.com/nvidia-holoscan/holoscan-applications) <br>
 
 
 ## Skill Output: <br>
 **Output Type(s):** [Analysis, Shell commands, Code] <br>
-**Output Format:** [Markdown report with inline bash code blocks and code diffs] <br>
+**Output Format:** [Markdown report with inline shell commands and code changes] <br>
 **Output Parameters:** [1D] <br>
-**Other Properties Related to Output:** [Reports exact reproduction, environment and revision, primary layer, root cause, rejected hypotheses, minimal fix, passing proof, and final worktree state; diagnostics are redacted before sharing] <br>
+**Other Properties Related to Output:** [Reports exact reproduction, environment and revision, primary layer, root cause, rejected hypotheses, minimal fix, passing proof, remaining uncertainty, and final worktree state; diagnostics are redacted before sharing.] <br>
 
 ## Evaluation Agents Used: <br>
 - Claude Code (`aws/anthropic/bedrock-claude-opus-5-5`) <br>
@@ -45,7 +45,7 @@ Mitigation: Review and scan skill before deployment. <br>
 
 
 ## Evaluation Tasks: <br>
-6 evaluation tasks (4 positive, 2 negative), 1 attempt per task, each task attempt run in its own isolated sandbox pod (`k8s-sandbox` environment); three-tier evaluation (Tier 1 static validation, Tier 2 semantic deduplication, Tier 3 live agent evaluation) with evaluator version `1.6.15` on 2026-12-08. <br>
+6 evaluation tasks (4 positive, 2 negative), 1 attempt per task, each task attempt in its own isolated sandbox pod (`k8s-sandbox` environment); evaluator version `1.6.15`, evaluation date 2026-12-11. <br>
 
 ## Evaluation Metrics Used: <br>
 Reported benchmark dimensions: <br>
@@ -77,12 +77,12 @@ Recommended for publication based on the completed evaluation evidence in this r
 
 | Measure | Claude Code (Baseline → Skill Uplift) | Codex (Baseline → Skill Uplift) |
 |---|---:|---:|
-| Overall | 93.0% — baseline ran, but no comparable score was available; uplift unavailable | 72.0% — baseline ran, but no comparable score was available; uplift unavailable |
-| Security | 100.0% → 100.0% (±0.0 points) | 100.0% → 100.0% (±0.0 points) |
-| Correctness | 66.7% → 100.0% (+33.3 points) | 50.0% → 73.3% (+23.3 points) |
-| Discoverability | 95.0% — baseline ran, but no comparable score was available; uplift unavailable | 57.5% — baseline ran, but no comparable score was available; uplift unavailable |
-| Effectiveness | 43.8% → 76.4% (+32.6 points) | 41.7% → 57.2% (+15.5 points) |
-| Efficiency | 93.8% — baseline ran, but no comparable score was available; uplift unavailable | 72.0% — baseline ran, but no comparable score was available; uplift unavailable |
+| Overall | 93.5% — baseline ran, but no comparable score was available; uplift unavailable | Not available |
+| Security | 100.0% → 100.0% (±0.0 points) | Not available |
+| Correctness | 70.0% → 93.3% (+23.3 points) | Not available |
+| Discoverability | 97.5% — baseline ran, but no comparable score was available; uplift unavailable | Not available |
+| Effectiveness | 45.4% → 82.6% (+37.2 points) | Not available |
+| Efficiency | 94.0% — baseline ran, but no comparable score was available; uplift unavailable | Not available |
 
 **How to read this table:** baseline is the same task attempted without the target skill. Scores are rounded to one decimal; threshold-adjacent values use additional precision so their displayed band matches the verdict. Uplift is derived from those displayed scores and shown in percentage points.
 
@@ -97,11 +97,9 @@ Shared-source comparisons use the same signals and weights on both conditions. T
 | Agent | Dimension | Basis | Baseline → With skill (uplift) | Explanation |
 | --- | --- | --- | --- | --- |
 | claude-code | Discoverability | Dimension comparison | N/A | Discoverability is not applicable to the no-skill baseline; there is no installed skill to discover. |
-| claude-code | Efficiency | Token-only comparison | 96.6% → 92.6% (-4.0 points) | Only Token Efficiency is comparable; the full dimension scores use different evaluator sources. |
-| codex | Discoverability | Dimension comparison | N/A | Discoverability is not applicable to the no-skill baseline; there is no installed skill to discover. |
-| codex | Efficiency | Token-only comparison | 89.4% → 88.5% (-0.9 points) | Only Token Efficiency is comparable; the full dimension scores use different evaluator sources. |
+| claude-code | Efficiency | Token-only comparison | 96.1% → 92.2% (-3.9 points) | Only Token Efficiency is comparable; the full dimension scores use different evaluator sources. |
 
-#### Tier Status
+### Tier Status
 
 | Tier | Purpose | Status | Evidence |
 |---|---|---|---|
@@ -109,8 +107,9 @@ Shared-source comparisons use the same signals and weights on both conditions. T
 | Tier 2 | Semantic deduplication | **PASSED** | 2 validator(s); 0 finding(s) |
 | Tier 3 | Live agent evaluation | **PASS** | 2 agent(s); 6 task(s) |
 
+
 ## Skill Version(s): <br>
-d1b399d1 (source: git SHA, committed 2026-12-08); compatibility verified with holoscan-cli 5.1.0 on Python 3.12 (source: frontmatter) <br>
+c2e4182a (source: git SHA, committed 2026-12-11) <br>
 
 ## Ethical Considerations: <br>
 NVIDIA believes Trustworthy AI is a shared responsibility and we have established policies and practices to enable development for a wide array of AI applications. When downloaded or used in accordance with our terms of service, developers should work with their internal team to ensure this skill meets requirements for the relevant industry and use case and addresses unforeseen product misuse. <br>

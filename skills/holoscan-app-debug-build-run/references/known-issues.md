@@ -79,15 +79,18 @@ creation entries below map symptoms to that section.
   the local `holoscan` help.
 - Inside holoscan-applications, `holoscan create <name>` without
   `--template application` plans a `holoscan-<name>/` Module repository
-  rather than an application; treat that as a workflow error, not a template
-  bug.
+  rather than an application, unless `HOLOSCAN_CLI_CREATE_TEMPLATE` selects
+  the application template; the preview's `Template:` line shows which. A
+  Module plan there is a workflow error, not a template bug.
 - `cookiecutter is required` from a real creation means the CLI's `create`
   extra is not installed.
-- `Template directory .../application does not exist` comes from CLI 5.0.0,
-  which has no packaged application template; run that creation through an
-  isolated `uvx --from 'holoscan-cli[create]'` instead of changing the
-  checkout's pin. In 5.1.0, `--template ./application` names a local
-  directory instead.
+- For `Template directory .../application does not exist`, check the CLI
+  version and the `--template` or `HOLOSCAN_CLI_CREATE_TEMPLATE` value before
+  changing tools. CLI 5.0.0 has no packaged application template, so it reads
+  `application` as a directory; run that creation through an isolated
+  `uvx --from 'holoscan-cli[create]'` instead of changing the checkout's pin.
+  In 5.1.0, whose message also lists the packaged templates, the value is a
+  path, such as `./application`, that names a missing directory; fix the path.
 - After a CLI 5.0.0 creation into `applications/`, configure can fail with an
   unknown-command error: 5.0.0 appended a registration line in another format,
   and holoscan-applications does not define that macro. Replace the line with
@@ -143,13 +146,16 @@ creation entries below map symptoms to that section.
 - In container mode, `test` resolves its CTest driver inside the image unless
   `HOLOSCAN_CLI_CTEST_SCRIPT` names another. A missing or stale image-side
   driver is distinct from an application test failure.
-- In 5.0.0 and 5.1.0, the CLI that composes the test command detects
-  `xvfb-run`, warns and falls back to direct `ctest` when it is absent, and
-  passes the active project root as `CTEST_SOURCE_DIRECTORY`; in container
-  mode the host CLI composes it and only the CTest script is resolved inside
-  the image. An unconditional `xvfb-run` means that CLI predates 5.0.0, and a
-  source directory under site-packages points to a stale image-side
-  `container.ctest`. Diagnose that boundary before changing dependencies.
+- In 5.0.0 and 5.1.0, the CLI that composes the test command adds a shell
+  check that uses `xvfb-run` when available and otherwise warns and runs
+  `ctest` directly, and passes `CTEST_SOURCE_DIRECTORY="$PWD"` for the active
+  project root. The shell that runs the command evaluates both: in container
+  mode the host CLI composes it and the image's shell runs it, so check
+  `xvfb-run` in the image, where the CTest script is also resolved; with
+  `--local`, check the host. An unconditional `xvfb-run` means the composing
+  CLI predates 5.0.0, and a source directory under site-packages points to a
+  stale image-side `container.ctest`. Diagnose that boundary before changing
+  dependencies.
 - Every test run of the bundled driver empties and reuses `build-<project>`
   (`build-` for repository-wide tests). It scopes applications, operators,
   and packages, but not Modules, so a Module's `test` runs the
@@ -178,8 +184,9 @@ creation entries below map symptoms to that section.
 
 ## Lint
 
-- `holoscan lint` runs pre-commit on all files from the root, and a path
-  argument limits it to tracked and unignored files under that path. Hook
+- `holoscan lint` from the root runs pre-commit with `--all-files`, which
+  checks tracked files only, so new untracked files pass unchecked; a path
+  argument also checks untracked, unignored files under that path. Hook
   environments are fetched on first use, so a blocked network fails before any
   check runs.
 - When pre-commit is missing, `lint` installs the root `requirements-lint.txt`
@@ -228,11 +235,17 @@ creation entries below map symptoms to that section.
   metadata (5.1.0 `cpp python` and `python` modules). It rejects C++-only and
   5.0.0-created modules, although its preview announces a registration, and
   rejects an installed copy that would shadow the build. `--build-dir`
-  selects the build; otherwise the most recently modified one is used. Verify
-  and remove it with `--dev --uninstall` in the same environment and build
-  directory, then check a new Python process. CLI 5.0.0 installs only hooks
-  that a build staged as `holoscan_<snake_name>_dev.py`, which its template
-  never stages.
+  selects the build; otherwise the most recently modified one is used. It
+  replaces an existing registration of the module, and its output reports
+  only the new one. `--dev --uninstall <module>` deletes the module's
+  registration by name, whatever build it points to; without a name, as in
+  the removal hint that the CLI prints, it deletes every Holoscan development
+  registration in that environment. Before registering in an existing
+  environment, check it for `holoscan-<name>-dev.pth` and a legacy
+  `holoscan_<snake_name>_dev.py`, and do not register over either; remove
+  only a registration that the task created, naming the module, and then
+  check a new Python process. CLI 5.0.0 installs only hooks that a build
+  staged as `holoscan_<snake_name>_dev.py`, which its template never stages.
 - 5.1.0 modules import as `holoscan.<module_slug>`; 5.0.0-created modules
   with bindings expose `holoscan_<module_slug>` and install the
   `holoscan-<name>-python` component instead of

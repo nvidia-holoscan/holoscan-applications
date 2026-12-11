@@ -143,9 +143,12 @@ underscores for the directory and executable name, which must then be
 `holoscan_version` context values. Each application gets `default` and
 finite `ci` modes, CTest tests, and a README. In a project with an
 `applications/` folder, including a Module, it creates
-`applications/<app>/` and registers it with the command that
-`applications/CMakeLists.txt` already uses, or a legacy default command when
-the file has no registration yet; replace that with the project's own. The
-line goes in sorted position when the existing registrations are sorted, one
-per line, and the file has no blocks such as `if()` or `foreach()`; otherwise
-it is appended, as for a Module's multi-line registrations.
+`applications/<app>/`. When `applications/CMakeLists.txt` exists, it
+registers the application with the command that file already uses, or a
+legacy default command when the file has no registration yet; replace that
+with the project's own. The line goes in sorted position when the existing
+registrations are sorted, one per line, and the file has no blocks such as
+`if()` or `foreach()`; otherwise it is appended, as for a Module's multi-line
+registrations. Without that file, the real creation registers nothing and
+prints a next step to add the application to the project's CMake build, and
+the preview shows no registration.

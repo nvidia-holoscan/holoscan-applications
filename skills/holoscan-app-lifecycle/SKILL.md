@@ -143,13 +143,16 @@ required by the selected project's documented needs or the requested proof.
     do not present them as SDK build proof. Benchmark only after correctness,
     then restore normal source/build state, also after a failed benchmark
     command. Run focused tests,
-    `git diff --check`, and final status. In an explicitly selected dirty
+    `git diff --check`, and final status. Root `holoscan lint` checks tracked
+    files only, so first lint a new application's path, for example
+    `holoscan lint applications/<app>`. In an explicitly selected dirty
     checkout, restrict auto-fixing lint to task paths; before a requested
-    commit, validate the exact candidate change with the full `holoscan lint`
-    in a clean disposable checkout rather than rewriting unrelated work. A
-    standalone application without a `.pre-commit-config.yaml` has no lint to
-    run; report that rather than a pass. Sign off requested holoscan-applications
-    commits with `git commit -s`. Do not commit or push unless requested.
+    commit, validate the exact candidate change, with new files staged, using
+    the full `holoscan lint` in a clean disposable checkout rather than
+    rewriting unrelated work. A standalone application without a
+    `.pre-commit-config.yaml` has no lint to run; report that rather than a
+    pass. Sign off requested holoscan-applications commits with
+    `git commit -s`. Do not commit or push unless requested.
 
 ## Troubleshooting
 

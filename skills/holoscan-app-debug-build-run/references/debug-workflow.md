@@ -138,11 +138,12 @@ changes, run `git diff --check`, compare final status with the baseline, and
 follow the current checkout's lint workflow before a requested commit. In a
 dirty checkout, keep auto-fixing lint scoped to task paths, for example
 `holoscan lint <path>`, and run the required full lint for an exact commit
-candidate in a clean disposable checkout.
+candidate, with new files staged, in a clean disposable checkout.
 
 In holoscan-applications, rerun `python .github/scripts/holoscan_ci.py` and the
 hosted SDK-free tests after metadata, mode, registration, or test changes;
 they do not replace the SDK build proof. In a standalone Module, `test` runs
 the repository-wide suite; validate declared operators, demo apps, and
 consumer behavior as well. For a standalone application, rerun its finite
-`ci` mode and tests with the recorded CLI version.
+`ci` mode when it declares one, otherwise its documented finite acceptance
+check, and its focused tests, with the recorded CLI version.

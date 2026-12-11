@@ -141,15 +141,17 @@ block an explicitly headless consumer.
    prefix, or the wheel in a fresh environment. A `--dev` registration proves
    only the build tree, so prefer the installed component or the wheel when an
    installed artifact must be proved. A module created by CLI 5.0.0 imports as
-   `holoscan_<module_slug>` and supports only the installed component. Record
+   `holoscan_<module_slug>` and supports only the installed component. Use
+   `--dev` only where the module is not registered yet: it replaces an
+   existing registration, and removal deletes it by module name. Record
    the interpreter, build directory, and registration or prefix; always
    remove that registration or prefix after the consumer attempt, also when it
-   fails, and verify it is gone. If cleanup fails, run nothing more in that
-   environment, do not package or publish, and report incomplete cleanup with
-   the leftover path; a missing debugging skill does not change that. Discard
-   a task-owned disposable environment only if the user has already
-   authorized that cleanup; otherwise leave it and report its path. A shared
-   environment needs the owner’s repair decision.
+   fails, and verify it is gone. A failed cleanup ends this workflow: run
+   nothing more in that environment, do not package or publish, and report
+   incomplete cleanup with the leftover path, also when no debugging skill is
+   available. Discard a task-owned disposable environment only if the user has
+   already authorized that cleanup; otherwise leave it and report its path. A
+   shared environment needs the owner’s repair decision.
 8. **Package only after behavior proof.** Preview and build the requested
    artifacts, inspect identity/metadata/dependencies/payload, and install each
    format in a clean artifact-only consumer with an import/link and finite
@@ -168,11 +170,11 @@ block an explicitly headless consumer.
    that could run, keep blocked ones reported as unverified, and run
    `git diff --check` and final status. In a dirty checkout, restrict
    auto-fixing lint to task paths; before a requested commit, validate the
-   exact candidate change with the full lint required by that repository's
-   guidance, in a clean disposable checkout. If the required commands cannot
-   be determined, report lint unverified. Confirm no generated artifacts or
-   install prefixes are staged. Do not commit, push, upload, publish, or
-   release unless requested.
+   exact candidate change, with new files staged, using the full lint required
+   by that repository's guidance in a clean disposable checkout. If the
+   required commands cannot be determined, report lint unverified. Confirm no
+   generated artifacts or install prefixes are staged. Do not commit, push,
+   upload, publish, or release unless requested.
 
 ## Troubleshooting
 

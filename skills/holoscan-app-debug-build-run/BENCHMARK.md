@@ -10,7 +10,7 @@ Recommended for publication based on the completed evaluation evidence in this r
 
 - Skill: `holoscan-app-debug-build-run`
 - Validation status: `passed`
-- Evaluation date: 2026-12-08
+- Evaluation date: 2026-12-11
 - Evaluator version: `1.6.15`
 - Agents: Claude Code (`aws/anthropic/bedrock-claude-opus-5-5`), Codex (`openai/openai/gpt-6.1-sol`)
 - Tasks: 6 evaluation tasks (4 positive, 2 negative)
@@ -19,8 +19,8 @@ Recommended for publication based on the completed evaluation evidence in this r
 - Environment: `k8s-sandbox`
 - Tier 2 evidence: required for publication
 - Tier 3 evidence: required for publication
-- Tier 3 run ID: `20261208_163749_288_1686c99479cc`
-- Source digest: `sha256:23ffc36233c5b4de05508c6841733e1106c350644fd34638733c1c280ef88933` (skill-evaluator-source-tree/2)
+- Tier 3 run ID: `20261211_211119_665_26c12e8c4d49`
+- Source digest: `sha256:1684943ebad892dd5884825a724cef242cee31aa228ed894d12453dcb7059938` (skill-evaluator-source-tree/2)
 - To reproduce this CI attempt policy, pass `--n-attempts 1 --no-stop-on-pass` to override `evals/config.yml`.
 
 Each task attempt ran in its own isolated sandbox pod.
@@ -53,12 +53,12 @@ The three-tier evaluation checks whether the skill:
 
 | Measure | Claude Code (Baseline → Skill Uplift) | Codex (Baseline → Skill Uplift) |
 |---|---:|---:|
-| Overall | 93.0% — baseline ran, but no comparable score was available; uplift unavailable | 72.0% — baseline ran, but no comparable score was available; uplift unavailable |
-| Security | 100.0% → 100.0% (±0.0 points) | 100.0% → 100.0% (±0.0 points) |
-| Correctness | 66.7% → 100.0% (+33.3 points) | 50.0% → 73.3% (+23.3 points) |
-| Discoverability | 95.0% — baseline ran, but no comparable score was available; uplift unavailable | 57.5% — baseline ran, but no comparable score was available; uplift unavailable |
-| Effectiveness | 43.8% → 76.4% (+32.6 points) | 41.7% → 57.2% (+15.5 points) |
-| Efficiency | 93.8% — baseline ran, but no comparable score was available; uplift unavailable | 72.0% — baseline ran, but no comparable score was available; uplift unavailable |
+| Overall | 93.5% — baseline ran, but no comparable score was available; uplift unavailable | Not available |
+| Security | 100.0% → 100.0% (±0.0 points) | Not available |
+| Correctness | 70.0% → 93.3% (+23.3 points) | Not available |
+| Discoverability | 97.5% — baseline ran, but no comparable score was available; uplift unavailable | Not available |
+| Effectiveness | 45.4% → 82.6% (+37.2 points) | Not available |
+| Efficiency | 94.0% — baseline ran, but no comparable score was available; uplift unavailable | Not available |
 
 **How to read this table:** baseline is the same task attempted without the target skill. Scores are rounded to one decimal; threshold-adjacent values use additional precision so their displayed band matches the verdict. Uplift is derived from those displayed scores and shown in percentage points.
 
@@ -73,9 +73,7 @@ Shared-source comparisons use the same signals and weights on both conditions. T
 | Agent | Dimension | Basis | Baseline → With skill (uplift) | Explanation |
 | --- | --- | --- | --- | --- |
 | claude-code | Discoverability | Dimension comparison | N/A | Discoverability is not applicable to the no-skill baseline; there is no installed skill to discover. |
-| claude-code | Efficiency | Token-only comparison | 96.6% → 92.6% (-4.0 points) | Only Token Efficiency is comparable; the full dimension scores use different evaluator sources. |
-| codex | Discoverability | Dimension comparison | N/A | Discoverability is not applicable to the no-skill baseline; there is no installed skill to discover. |
-| codex | Efficiency | Token-only comparison | 89.4% → 88.5% (-0.9 points) | Only Token Efficiency is comparable; the full dimension scores use different evaluator sources. |
+| claude-code | Efficiency | Token-only comparison | 96.1% → 92.2% (-3.9 points) | Only Token Efficiency is comparable; the full dimension scores use different evaluator sources. |
 
 ## Token Usage
 
@@ -83,21 +81,21 @@ Actual Tier 3 execution usage is reported for every observed agent/case pair and
 
 | Agent | Dataset case | With skill | Without skill | Delta | Change | Coverage |
 |---|---|---:|---:|---:|---:|---|
-| claude-code | All cases | 896,548 | 580,512 | +316,036 | +54.44% | skill 6/6; base 6/6 |
-| claude-code | holoscan-app-debug-build-run-002 | 169,323 | 101,468 | +67,855 | +66.87% | skill 1/1; base 1/1 |
-| claude-code | holoscan-app-debug-build-run-004 | 25,020 | 99,522 | -74,502 | -74.86% | skill 1/1; base 1/1 |
-| claude-code | holoscan-app-debug-build-run-007 | 189,371 | 125,772 | +63,599 | +50.57% | skill 1/1; base 1/1 |
-| claude-code | holoscan-app-debug-build-run-010 | 228,661 | 76,606 | +152,055 | +198.49% | skill 1/1; base 1/1 |
-| claude-code | holoscan-app-debug-build-run-019 | 149,631 | 75,918 | +73,713 | +97.10% | skill 1/1; base 1/1 |
-| claude-code | holoscan-app-debug-build-run-020 | 134,542 | 101,226 | +33,316 | +32.91% | skill 1/1; base 1/1 |
-| codex | All cases | 370,260 | 231,596 | +138,664 | +59.87% | skill 6/6; base 6/6 |
-| codex | holoscan-app-debug-build-run-002 | 140,803 | 56,895 | +83,908 | +147.48% | skill 1/1; base 1/1 |
-| codex | holoscan-app-debug-build-run-004 | 13,581 | 13,508 | +73 | +0.54% | skill 1/1; base 1/1 |
-| codex | holoscan-app-debug-build-run-007 | 61,393 | 56,618 | +4,775 | +8.43% | skill 1/1; base 1/1 |
-| codex | holoscan-app-debug-build-run-010 | 14,440 | 14,259 | +181 | +1.27% | skill 1/1; base 1/1 |
-| codex | holoscan-app-debug-build-run-019 | 68,818 | 31,136 | +37,682 | +121.02% | skill 1/1; base 1/1 |
-| codex | holoscan-app-debug-build-run-020 | 71,225 | 59,180 | +12,045 | +20.35% | skill 1/1; base 1/1 |
-| ALL AGENTS | Dataset aggregate | 1,266,808 | 812,108 | +454,700 | +55.99% | skill 12/12; base 12/12 |
+| claude-code | All cases | 960,314 | 742,643 | +217,671 | +29.31% | skill 6/6; base 6/6 |
+| claude-code | holoscan-app-debug-build-run-002 | 173,404 | 127,814 | +45,590 | +35.67% | skill 1/1; base 1/1 |
+| claude-code | holoscan-app-debug-build-run-004 | 129,741 | 100,141 | +29,600 | +29.56% | skill 1/1; base 1/1 |
+| claude-code | holoscan-app-debug-build-run-007 | 157,253 | 152,081 | +5,172 | +3.40% | skill 1/1; base 1/1 |
+| claude-code | holoscan-app-debug-build-run-010 | 186,257 | 127,616 | +58,641 | +45.95% | skill 1/1; base 1/1 |
+| claude-code | holoscan-app-debug-build-run-019 | 182,785 | 76,593 | +106,192 | +138.64% | skill 1/1; base 1/1 |
+| claude-code | holoscan-app-debug-build-run-020 | 130,874 | 158,398 | -27,524 | -17.38% | skill 1/1; base 1/1 |
+| codex | All cases | 453,308 | 126,785 | N/A | N/A | skill 6/6; base 3/6; Baseline token coverage is incomplete (3/6 attempts). Some token counters are missing. |
+| codex | holoscan-app-debug-build-run-002 | 93,545 | 56,621 | +36,924 | +65.21% | skill 1/1; base 1/1 |
+| codex | holoscan-app-debug-build-run-004 | 13,579 | 13,723 | -144 | -1.05% | skill 1/1; base 1/1 |
+| codex | holoscan-app-debug-build-run-007 | 58,564 | 56,441 | +2,123 | +3.76% | skill 1/1; base 1/1 |
+| codex | holoscan-app-debug-build-run-010 | 95,157 | N/A | N/A | N/A | skill 1/1; base 0/1; Baseline token coverage is incomplete (0/1 attempts). Some token counters are missing. |
+| codex | holoscan-app-debug-build-run-019 | 68,898 | N/A | N/A | N/A | skill 1/1; base 0/1; Baseline token coverage is incomplete (0/1 attempts). Some token counters are missing. |
+| codex | holoscan-app-debug-build-run-020 | 123,565 | N/A | N/A | N/A | skill 1/1; base 0/1; Baseline token coverage is incomplete (0/1 attempts). Some token counters are missing. |
+| ALL AGENTS | Dataset aggregate | 1,413,622 | 869,428 | N/A | N/A | skill 12/12; base 9/12; Baseline token coverage is incomplete (9/12 attempts). Some token counters are missing. |
 
 Prompt tokens include cached reads, so total tokens are `prompt + completion` (cached is not added twice). The Efficiency score uses `(prompt - cached) + completion`. Change is `100 * (with - without) / without`; negative means fewer tokens. N/A comparisons include their reason in the coverage column; coverage is never estimated.
 

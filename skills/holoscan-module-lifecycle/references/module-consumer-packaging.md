@@ -110,22 +110,36 @@ Build first, then prove Python consumption in one recorded way:
   `cmake --install` of a 5.1.0 bindings build also installs it, while a
   5.0.0-created module excludes it from the default install. Run the install
   in the environment that produced the build, as for the C++ consumer above.
+  The package lands in the prefix's `lib/pythonX.Y/site-packages`
+  (`CMAKE_INSTALL_LIBDIR` replaces `lib` for bindings), which no interpreter
+  searches by default, so run the consumer in a subprocess whose `PYTHONPATH`
+  adds exactly the `site-packages` directory that the install reported.
 - **Wheel.** Install the packaged wheel into a fresh virtual environment, as
   described under the clean consumer proof below.
 
 Before the consumer attempt, record the interpreter executable, the exact build
 directory, and the registration or prefix; confirm a prefix is absent or empty
-and is not shared with other work. Record the paths that `install --dev` or
-`cmake --install` reports, and the resolved file of the imported package.
+and is not shared with other work. `install --dev` replaces an existing
+registration of the module, and its output reports only the new one; removal
+deletes the module's registration by name, whatever build it points to, so
+an existing one cannot be restored. Register only in a fresh task-owned
+environment, or after confirming that the target site-packages has neither
+`holoscan-<name>-dev.pth` nor a legacy `holoscan_<module_slug>_dev.py`; if
+either exists, leave it and prove the installed component or the wheel
+instead. Record the paths that `install --dev` or `cmake --install` reports,
+and the resolved file of the imported package.
 
 Use a `finally` block or equivalent guaranteed cleanup path around the consumer
-attempt, even if the consumer failed. Remove a development registration with
-`holoscan install <module> --dev --uninstall` in the same environment and
-build directory, then confirm in a new Python process that the import no
-longer resolves to the build. Remove only the task-owned prefix. Cleanup
-succeeds only when removal returns zero and the registration or prefix no
-longer exists; verify a prefix with `Path.exists()` or an equivalent
-filesystem check. A successful removal of a different path is not proof.
+attempt, even if the consumer failed. Remove only a development registration
+that this task created, with `holoscan install <module> --dev --uninstall` in
+the same environment. Always name the module: without a name, as in the
+removal hint that the CLI prints, it removes every Holoscan development
+registration in that environment. Then confirm in a new Python process that
+the import no longer resolves to the build. Remove only the task-owned
+prefix. Cleanup succeeds only when removal returns zero and the registration
+or prefix no longer exists; verify a prefix with `Path.exists()` or an
+equivalent filesystem check. A successful removal of a different path is not
+proof.
 
 On a removal failure or a remaining registration or prefix, stop
 consumer/package work and report the interpreter, the registration or prefix
@@ -170,12 +184,13 @@ wheel. A 5.0.0-created module builds only a DEB.
   hides these values.
 
 The package dry run does not create package directories. `package` honors the
-explicit `<module>` argument, and a real action fails when that module
-produces no CPack configuration. Record actual artifact paths from the
-action. Inspect wheel file lists and `*.dist-info/METADATA`; compare name,
-version, dependencies, entry points, and namespace with module metadata.
-Inspect `dpkg-deb --info` and `--contents`; compare package identity,
-dependencies, and payload paths.
+explicit `<module>` argument. When a CPack generator such as `DEB` is
+requested, a real action fails if that module produces no CPack
+configuration; `WHEEL` alone skips CPack and builds from the module's
+`pyproject.toml`. Record actual artifact paths from the action. Inspect wheel
+file lists and `*.dist-info/METADATA`; compare name, version, dependencies,
+entry points, and namespace with module metadata. Inspect `dpkg-deb --info`
+and `--contents`; compare package identity, dependencies, and payload paths.
 
 ## Clean consumer proof
 
@@ -205,12 +220,13 @@ package installation.
 
 Prefer an artifact-only environment. For a subprocess-based consumer, use a
 neutral working directory such as `/tmp` and a process-local environment with
-user-site packages disabled and only documented SDK paths on `PYTHONPATH`.
-Producer checkout/build paths and local-module overrides must be absent from
-that subprocess environment. Keep the parent environment, skill files, and
-repository configuration unchanged. Record the imported module's resolved
-file: it must belong to the fresh artifact, not the producer checkout,
-`/workspace`, or a build tree.
+user-site packages disabled and only documented SDK paths on `PYTHONPATH`,
+plus, for an installed component, the prefix's reported `site-packages`
+directory. Producer checkout/build paths and local-module overrides must be
+absent from that subprocess environment. Keep the parent environment, skill
+files, and repository configuration unchanged. Record the imported module's
+resolved file: it must belong to the fresh artifact, not the producer
+checkout, `/workspace`, or a build tree.
 
 Reconcile `binary_packages.install_commands` with what worked. Do not upload to
 PyPI, Debian repositories, releases, or registries without authorization and a
@@ -223,8 +239,10 @@ inspect the complete diff/status, and ensure packages, install prefixes, and
 build trees are not staged.
 
 Use each repository's own lint workflow: the generated module's guidance, and
-`holoscan lint` plus DCO sign-off for a consumer in holoscan-applications. In a
-dirty checkout, scope auto-fixing lint to task paths and validate an exact
-requested commit with the required full lint in a clean disposable checkout.
+`holoscan lint` plus DCO sign-off for a consumer in holoscan-applications,
+where root lint checks tracked files only, so lint a new consumer application
+with `holoscan lint applications/<app>`. In a dirty checkout, scope
+auto-fixing lint to task paths and validate an exact requested commit, with
+new files staged, using the required full lint in a clean disposable checkout.
 Preview supported lint commands, inspect auto-fixes, and do not commit, push,
 publish, or release unless requested.
