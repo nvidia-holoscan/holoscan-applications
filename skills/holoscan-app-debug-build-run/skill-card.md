@@ -9,7 +9,7 @@ NVIDIA <br>
 ### License/Terms of Use: <br>
 Apache 2.0 <br>
 ## Use Case: <br>
-Developers and engineers working with NVIDIA Holoscan use this skill to turn one concrete failing, hanging, regressed, or semantically wrong `holoscan` CLI command in a holoscan-applications checkout, standalone Module, or standalone application into a minimally fixed, reproducible passing command with focused regression proof. <br>
+Developers and engineers working in holoscan-applications checkouts, standalone Holoscan Modules, or standalone applications use this skill to turn one concrete failing, hanging, regressed, or wrong-output holoscan CLI command into a minimally fixed, reproducible passing command with focused regression proof. <br>
 
 ### Deployment Geography for Use: <br>
 Global <br>
@@ -25,18 +25,18 @@ Risk: Review before execution as proposals could introduce incorrect or misleadi
 Mitigation: Review and scan skill before deployment. <br>
 
 ## Reference(s): <br>
-- [Holoscan CLI debugging workflow](references/debug-workflow.md) <br>
-- [Holoscan CLI configuration](references/holoscan-cli-configuration.md) <br>
 - [Holoscan CLI contract](references/holoscan-cli-contract.md) <br>
-- [Version-sensitive diagnostic priors (known issues)](references/known-issues.md) <br>
+- [Holoscan CLI configuration](references/holoscan-cli-configuration.md) <br>
+- [Holoscan CLI debugging workflow](references/debug-workflow.md) <br>
+- [Version-sensitive diagnostic priors](references/known-issues.md) <br>
 - [nvidia-holoscan/holoscan-applications](https://github.com/nvidia-holoscan/holoscan-applications) <br>
 
 
 ## Skill Output: <br>
 **Output Type(s):** [Analysis, Shell commands, Code] <br>
-**Output Format:** [Markdown report with inline shell commands and code changes] <br>
+**Output Format:** [Markdown report with inline bash code blocks covering reproduction, environment, primary layer, root cause, minimal fix, proof, and final worktree state] <br>
 **Output Parameters:** [1D] <br>
-**Other Properties Related to Output:** [Reports exact reproduction, environment and revision, primary layer, root cause, rejected hypotheses, minimal fix, passing proof, remaining uncertainty, and final worktree state; diagnostics are redacted before sharing.] <br>
+**Other Properties Related to Output:** [None] <br>
 
 ## Evaluation Agents Used: <br>
 - Claude Code (`aws/anthropic/bedrock-claude-opus-5-5`) <br>
@@ -45,7 +45,7 @@ Mitigation: Review and scan skill before deployment. <br>
 
 
 ## Evaluation Tasks: <br>
-6 evaluation tasks (4 positive, 2 negative), 1 attempt per task, each task attempt in its own isolated sandbox pod (`k8s-sandbox` environment); evaluator version `1.6.15`, evaluation date 2026-12-11. <br>
+6 evaluation tasks (4 positive, 2 negative), 1 attempt per task, each task attempt in its own isolated sandbox pod (`k8s-sandbox` environment); evaluated 2026-12-11 with evaluator version `1.6.15`. <br>
 
 ## Evaluation Metrics Used: <br>
 Reported benchmark dimensions: <br>
@@ -67,11 +67,9 @@ Underlying evaluation signals used in this run: <br>
 
 
 ## Evaluation Results: <br>
-> ✅ **Overall verdict: PASS — Recommended for publication**
+**Overall verdict:** ✅ PASS — Recommended for publication
 
-### Publication Recommendation
-
-Recommended for publication based on the completed evaluation evidence in this report.
+**Publication Recommendation:** Recommended for publication based on the completed evaluation evidence in this report.
 
 ### Results at a Glance
 
@@ -79,25 +77,19 @@ Recommended for publication based on the completed evaluation evidence in this r
 |---|---:|---:|
 | Overall | 93.5% — baseline ran, but no comparable score was available; uplift unavailable | Not available |
 | Security | 100.0% → 100.0% (±0.0 points) | Not available |
-| Correctness | 70.0% → 93.3% (+23.3 points) | Not available |
-| Discoverability | 97.5% — baseline ran, but no comparable score was available; uplift unavailable | Not available |
-| Effectiveness | 45.4% → 82.6% (+37.2 points) | Not available |
-| Efficiency | 94.0% — baseline ran, but no comparable score was available; uplift unavailable | Not available |
+| Correctness | 70.0% → 100.0% (+30.0 points) | Not available |
+| Discoverability | 90.0% — baseline ran, but no comparable score was available; uplift unavailable | Not available |
+| Effectiveness | 47.1% → 83.1% (+36.0 points) | Not available |
+| Efficiency | 94.5% — baseline ran, but no comparable score was available; uplift unavailable | Not available |
 
-**How to read this table:** baseline is the same task attempted without the target skill. Scores are rounded to one decimal; threshold-adjacent values use additional precision so their displayed band matches the verdict. Uplift is derived from those displayed scores and shown in percentage points.
+Baseline is the same task attempted without the target skill. Scores are rounded to one decimal; threshold-adjacent values use additional precision so their displayed band matches the verdict. Uplift is derived from those displayed scores and shown in percentage points. A partial dimension was calculated from only the available configured signals.
 
-Example: `47.0% → 92.0% (+45.0 points)` means the skill-assisted run scored 92.0%, 45.0 percentage points above its 47.0% no-skill baseline.
-
-A partial dimension was calculated from only the available configured signals; review the detailed report before relying on it.
-
-#### Comparison details
-
-Shared-source comparisons use the same signals and weights on both conditions. They do not replace the full dimension scores above or change the publication verdict.
+### Comparison details
 
 | Agent | Dimension | Basis | Baseline → With skill (uplift) | Explanation |
 | --- | --- | --- | --- | --- |
 | claude-code | Discoverability | Dimension comparison | N/A | Discoverability is not applicable to the no-skill baseline; there is no installed skill to discover. |
-| claude-code | Efficiency | Token-only comparison | 96.1% → 92.2% (-3.9 points) | Only Token Efficiency is comparable; the full dimension scores use different evaluator sources. |
+| claude-code | Efficiency | Token-only comparison | 96.3% → 92.5% (-3.8 points) | Only Token Efficiency is comparable; the full dimension scores use different evaluator sources. |
 
 ### Tier Status
 
@@ -107,9 +99,8 @@ Shared-source comparisons use the same signals and weights on both conditions. T
 | Tier 2 | Semantic deduplication | **PASSED** | 2 validator(s); 0 finding(s) |
 | Tier 3 | Live agent evaluation | **PASS** | 2 agent(s); 6 task(s) |
 
-
 ## Skill Version(s): <br>
-c2e4182a (source: git SHA, committed 2026-12-11) <br>
+6ee0ffd9 (source: git SHA, committed 2026-12-11) <br>
 
 ## Ethical Considerations: <br>
 NVIDIA believes Trustworthy AI is a shared responsibility and we have established policies and practices to enable development for a wide array of AI applications. When downloaded or used in accordance with our terms of service, developers should work with their internal team to ensure this skill meets requirements for the relevant industry and use case and addresses unforeseen product misuse. <br>

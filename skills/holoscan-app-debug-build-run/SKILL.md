@@ -141,11 +141,12 @@ caches, artifacts, privileges, or environments.
     lint to task paths. Before a requested commit, validate the exact candidate
     change, with new files staged, using the repository-required full lint in
     a clean disposable checkout. If it passes without changing files, this
-    check is complete.
-    Otherwise inspect its auto-fixes and rerun the same full lint at most
-    once; if that rerun fails or changes files again, stop and report the
-    remaining diff and failures. Sign off holoscan-applications commits with
-    `git commit -s`. Do not commit or push unless requested.
+    check is complete. Otherwise inspect its auto-fixes, apply them to the
+    candidate, restage it, rerun the focused test, and validate the updated
+    candidate the same way at most once more; if that run fails or changes
+    files again, stop and report the remaining diff and failures. Sign off
+    holoscan-applications commits with `git commit -s`. Do not commit or push
+    unless requested.
 11. **Check before returning.** Report a fix only when the identical command
     and the focused test pass; otherwise report the unresolved state. Confirm
     that every diagnostic in the response or a shared excerpt follows the

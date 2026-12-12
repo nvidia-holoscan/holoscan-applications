@@ -118,21 +118,26 @@ Build first, then prove Python consumption in one recorded way:
   described under the clean consumer proof below.
 
 Before the consumer attempt, record the interpreter executable, the exact build
-directory, and the registration or prefix; confirm a prefix is absent or empty
-and is not shared with other work. `install --dev` replaces an existing
-registration of the module, and its output reports only the new one; removal
-deletes the module's registration by name, whatever build it points to, so
-an existing one cannot be restored. Register only in a fresh task-owned
-environment, or after confirming that the target site-packages has neither
-`holoscan-<name>-dev.pth` nor a legacy `holoscan_<module_slug>_dev.py`; if
-either exists, leave it and prove the installed component or the wheel
-instead. Record the paths that `install --dev` or `cmake --install` reports,
-and the resolved file of the imported package.
+directory, the location options, and the registration or prefix; confirm a
+prefix is absent or empty and is not shared with other work. In a standalone
+Module, `install --dev` registers in the development container unless
+`--local` (host Python) or `--site-dir` selects another location. It replaces
+an existing registration of the module, and its output reports only the new
+one; removal deletes the module's registration by name, whatever build it
+points to, so an existing one cannot be restored. Register only in a
+task-owned environment that no other work uses until cleanup ends, after
+confirming that its site-packages has neither `holoscan-<name>-dev.pth` nor a
+legacy `holoscan_<module_slug>_dev.py`; if either exists, or the environment
+is shared, leave it and prove the installed component or the wheel instead.
+Record the paths that `install --dev` or `cmake --install` reports, and the
+resolved file of the imported package.
 
 Use a `finally` block or equivalent guaranteed cleanup path around the consumer
 attempt, even if the consumer failed. Remove only a development registration
-that this task created, with `holoscan install <module> --dev --uninstall` in
-the same environment. Always name the module: without a name, as in the
+that this task created, with `holoscan install <module> --dev --uninstall` and
+the registration's location options, for example `--local` for host Python.
+Without them, removal runs in the development container and leaves a host
+registration in place. Always name the module: without a name, as in the
 removal hint that the CLI prints, it removes every Holoscan development
 registration in that environment. Then confirm in a new Python process that
 the import no longer resolves to the build. Remove only the task-owned
@@ -244,5 +249,8 @@ where root lint checks tracked files only, so lint a new consumer application
 with `holoscan lint applications/<app>`. In a dirty checkout, scope
 auto-fixing lint to task paths and validate an exact requested commit, with
 new files staged, using the required full lint in a clean disposable checkout.
-Preview supported lint commands, inspect auto-fixes, and do not commit, push,
-publish, or release unless requested.
+If it changes files, apply those fixes to the candidate, rerun the affected
+checks, and validate the updated candidate once more; if that run fails or
+changes files again, stop and report the remaining diff. Preview supported
+lint commands, inspect auto-fixes, and do not commit, push, publish, or
+release unless requested.

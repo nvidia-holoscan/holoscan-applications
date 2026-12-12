@@ -138,7 +138,10 @@ changes, run `git diff --check`, compare final status with the baseline, and
 follow the current checkout's lint workflow before a requested commit. In a
 dirty checkout, keep auto-fixing lint scoped to task paths, for example
 `holoscan lint <path>`, and run the required full lint for an exact commit
-candidate, with new files staged, in a clean disposable checkout.
+candidate, with new files staged, in a clean disposable checkout. If it
+changes files, apply those fixes to the candidate, rerun the focused test,
+and validate the updated candidate once more; if that run fails or changes
+files again, stop and report the remaining diff.
 
 In holoscan-applications, rerun `python .github/scripts/holoscan_ci.py` and the
 hosted SDK-free tests after metadata, mode, registration, or test changes;

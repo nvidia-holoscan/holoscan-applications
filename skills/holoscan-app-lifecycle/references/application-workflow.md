@@ -312,10 +312,11 @@ the test command runs the SDK-free tests. Hosted CI also lints, tests the
 repository scripts, validates workflows, builds the tooling image, and checks
 links, but none of it compiles C++/CUDA, runs inference, or proves that an
 application builds or runs. With the SDK present, also run
-`holoscan run <app> ci --local` and `holoscan test <app> --local --no-xvfb`
-with the application's documented options. A standalone application has no
-repository CI driver; its finite `ci` mode, or a documented finite acceptance
-check when it declares no `ci` mode, and its tests are its checks.
+`holoscan run <app> ci --local` when the application defines a `ci` mode,
+and `holoscan test <app> --local --no-xvfb`, each with the application's
+documented options. A standalone application has no repository CI driver;
+its finite `ci` mode, or a documented finite acceptance check when it
+declares no `ci` mode, and its tests are its checks.
 
 ## Review
 
@@ -329,9 +330,12 @@ in a clean holoscan-applications checkout, run the full `holoscan lint`; in
 an explicitly selected dirty checkout, keep lint scoped to task paths. When a
 commit is requested, apply the exact candidate change, new files included, to
 a clean disposable checkout at the same revision and stage it, for example
-with `git apply --index`, then run the full `holoscan lint` there; bring back
-only fixes to the requested paths and confirm unrelated paths are unchanged
-rather than auto-fixing the user's other work. Commits need a DCO
+with `git apply --index`, then run the full `holoscan lint` there. If it
+changes files, bring its fixes to the requested paths back into the
+candidate, confirm unrelated paths are unchanged rather than auto-fixing the
+user's other work, rerun the focused tests, and validate the updated
+candidate the same way once more; if that run fails or changes files again,
+stop and report the remaining diff. Commits need a DCO
 `Signed-off-by` trailer (`git commit -s`). A pull request reports the SDK
 version, platform and hardware, exact test commands and results, and tests
 not run.

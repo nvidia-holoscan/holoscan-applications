@@ -240,11 +240,13 @@ creation entries below map symptoms to that section.
   only the new one. `--dev --uninstall <module>` deletes the module's
   registration by name, whatever build it points to; without a name, as in
   the removal hint that the CLI prints, it deletes every Holoscan development
-  registration in that environment. Before registering in an existing
-  environment, check it for `holoscan-<name>-dev.pth` and a legacy
-  `holoscan_<snake_name>_dev.py`, and do not register over either; remove
-  only a registration that the task created, naming the module, and then
-  check a new Python process. CLI 5.0.0 installs only hooks that a build
+  registration in that environment. Register only in an environment that no
+  other work uses until cleanup ends; check it for `holoscan-<name>-dev.pth`
+  and a legacy `holoscan_<snake_name>_dev.py`, and do not register over
+  either. Remove only a registration that the task created, naming the
+  module and repeating the registration's `--local` or `--site-dir`, since
+  removal without them runs in the container, and then check a new Python
+  process. CLI 5.0.0 installs only hooks that a build
   staged as `holoscan_<snake_name>_dev.py`, which its template never stages.
 - 5.1.0 modules import as `holoscan.<module_slug>`; 5.0.0-created modules
   with bindings expose `holoscan_<module_slug>` and install the

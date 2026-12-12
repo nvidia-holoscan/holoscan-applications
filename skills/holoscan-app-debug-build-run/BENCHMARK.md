@@ -19,8 +19,8 @@ Recommended for publication based on the completed evaluation evidence in this r
 - Environment: `k8s-sandbox`
 - Tier 2 evidence: required for publication
 - Tier 3 evidence: required for publication
-- Tier 3 run ID: `20261211_211119_665_26c12e8c4d49`
-- Source digest: `sha256:1684943ebad892dd5884825a724cef242cee31aa228ed894d12453dcb7059938` (skill-evaluator-source-tree/2)
+- Tier 3 run ID: `20261211_234208_288_ad50938e301d`
+- Source digest: `sha256:99f92d136b5bfa6c5b58988a517d0c770e62efc2f90714a0dea77cce2def252a` (skill-evaluator-source-tree/2)
 - To reproduce this CI attempt policy, pass `--n-attempts 1 --no-stop-on-pass` to override `evals/config.yml`.
 
 Each task attempt ran in its own isolated sandbox pod.
@@ -55,10 +55,10 @@ The three-tier evaluation checks whether the skill:
 |---|---:|---:|
 | Overall | 93.5% — baseline ran, but no comparable score was available; uplift unavailable | Not available |
 | Security | 100.0% → 100.0% (±0.0 points) | Not available |
-| Correctness | 70.0% → 93.3% (+23.3 points) | Not available |
-| Discoverability | 97.5% — baseline ran, but no comparable score was available; uplift unavailable | Not available |
-| Effectiveness | 45.4% → 82.6% (+37.2 points) | Not available |
-| Efficiency | 94.0% — baseline ran, but no comparable score was available; uplift unavailable | Not available |
+| Correctness | 70.0% → 100.0% (+30.0 points) | Not available |
+| Discoverability | 90.0% — baseline ran, but no comparable score was available; uplift unavailable | Not available |
+| Effectiveness | 47.1% → 83.1% (+36.0 points) | Not available |
+| Efficiency | 94.5% — baseline ran, but no comparable score was available; uplift unavailable | Not available |
 
 **How to read this table:** baseline is the same task attempted without the target skill. Scores are rounded to one decimal; threshold-adjacent values use additional precision so their displayed band matches the verdict. Uplift is derived from those displayed scores and shown in percentage points.
 
@@ -73,7 +73,7 @@ Shared-source comparisons use the same signals and weights on both conditions. T
 | Agent | Dimension | Basis | Baseline → With skill (uplift) | Explanation |
 | --- | --- | --- | --- | --- |
 | claude-code | Discoverability | Dimension comparison | N/A | Discoverability is not applicable to the no-skill baseline; there is no installed skill to discover. |
-| claude-code | Efficiency | Token-only comparison | 96.1% → 92.2% (-3.9 points) | Only Token Efficiency is comparable; the full dimension scores use different evaluator sources. |
+| claude-code | Efficiency | Token-only comparison | 96.3% → 92.5% (-3.8 points) | Only Token Efficiency is comparable; the full dimension scores use different evaluator sources. |
 
 ## Token Usage
 
@@ -81,21 +81,21 @@ Actual Tier 3 execution usage is reported for every observed agent/case pair and
 
 | Agent | Dataset case | With skill | Without skill | Delta | Change | Coverage |
 |---|---|---:|---:|---:|---:|---|
-| claude-code | All cases | 960,314 | 742,643 | +217,671 | +29.31% | skill 6/6; base 6/6 |
-| claude-code | holoscan-app-debug-build-run-002 | 173,404 | 127,814 | +45,590 | +35.67% | skill 1/1; base 1/1 |
-| claude-code | holoscan-app-debug-build-run-004 | 129,741 | 100,141 | +29,600 | +29.56% | skill 1/1; base 1/1 |
-| claude-code | holoscan-app-debug-build-run-007 | 157,253 | 152,081 | +5,172 | +3.40% | skill 1/1; base 1/1 |
-| claude-code | holoscan-app-debug-build-run-010 | 186,257 | 127,616 | +58,641 | +45.95% | skill 1/1; base 1/1 |
-| claude-code | holoscan-app-debug-build-run-019 | 182,785 | 76,593 | +106,192 | +138.64% | skill 1/1; base 1/1 |
-| claude-code | holoscan-app-debug-build-run-020 | 130,874 | 158,398 | -27,524 | -17.38% | skill 1/1; base 1/1 |
-| codex | All cases | 453,308 | 126,785 | N/A | N/A | skill 6/6; base 3/6; Baseline token coverage is incomplete (3/6 attempts). Some token counters are missing. |
-| codex | holoscan-app-debug-build-run-002 | 93,545 | 56,621 | +36,924 | +65.21% | skill 1/1; base 1/1 |
-| codex | holoscan-app-debug-build-run-004 | 13,579 | 13,723 | -144 | -1.05% | skill 1/1; base 1/1 |
-| codex | holoscan-app-debug-build-run-007 | 58,564 | 56,441 | +2,123 | +3.76% | skill 1/1; base 1/1 |
-| codex | holoscan-app-debug-build-run-010 | 95,157 | N/A | N/A | N/A | skill 1/1; base 0/1; Baseline token coverage is incomplete (0/1 attempts). Some token counters are missing. |
-| codex | holoscan-app-debug-build-run-019 | 68,898 | N/A | N/A | N/A | skill 1/1; base 0/1; Baseline token coverage is incomplete (0/1 attempts). Some token counters are missing. |
-| codex | holoscan-app-debug-build-run-020 | 123,565 | N/A | N/A | N/A | skill 1/1; base 0/1; Baseline token coverage is incomplete (0/1 attempts). Some token counters are missing. |
-| ALL AGENTS | Dataset aggregate | 1,413,622 | 869,428 | N/A | N/A | skill 12/12; base 9/12; Baseline token coverage is incomplete (9/12 attempts). Some token counters are missing. |
+| claude-code | All cases | 893,743 | 661,521 | +232,222 | +35.10% | skill 6/6; base 6/6 |
+| claude-code | holoscan-app-debug-build-run-002 | 222,716 | 101,723 | +120,993 | +118.94% | skill 1/1; base 1/1 |
+| claude-code | holoscan-app-debug-build-run-004 | 25,149 | 98,740 | -73,591 | -74.53% | skill 1/1; base 1/1 |
+| claude-code | holoscan-app-debug-build-run-007 | 101,980 | 99,437 | +2,543 | +2.56% | skill 1/1; base 1/1 |
+| claude-code | holoscan-app-debug-build-run-010 | 228,141 | 102,028 | +126,113 | +123.61% | skill 1/1; base 1/1 |
+| claude-code | holoscan-app-debug-build-run-019 | 115,945 | 75,311 | +40,634 | +53.95% | skill 1/1; base 1/1 |
+| claude-code | holoscan-app-debug-build-run-020 | 199,812 | 184,282 | +15,530 | +8.43% | skill 1/1; base 1/1 |
+| codex | All cases | 445,783 | 139,850 | N/A | N/A | skill 6/6; base 3/6; Baseline token coverage is incomplete (3/6 attempts). Some token counters are missing. |
+| codex | holoscan-app-debug-build-run-002 | 91,614 | 56,891 | +34,723 | +61.03% | skill 1/1; base 1/1 |
+| codex | holoscan-app-debug-build-run-004 | 13,575 | 13,613 | -38 | -0.28% | skill 1/1; base 1/1 |
+| codex | holoscan-app-debug-build-run-007 | 55,972 | 69,346 | -13,374 | -19.29% | skill 1/1; base 1/1 |
+| codex | holoscan-app-debug-build-run-010 | 121,157 | N/A | N/A | N/A | skill 1/1; base 0/1; Baseline token coverage is incomplete (0/1 attempts). Some token counters are missing. |
+| codex | holoscan-app-debug-build-run-019 | 69,064 | N/A | N/A | N/A | skill 1/1; base 0/1; Baseline token coverage is incomplete (0/1 attempts). Some token counters are missing. |
+| codex | holoscan-app-debug-build-run-020 | 94,401 | N/A | N/A | N/A | skill 1/1; base 0/1; Baseline token coverage is incomplete (0/1 attempts). Some token counters are missing. |
+| ALL AGENTS | Dataset aggregate | 1,339,526 | 801,371 | N/A | N/A | skill 12/12; base 9/12; Baseline token coverage is incomplete (9/12 attempts). Some token counters are missing. |
 
 Prompt tokens include cached reads, so total tokens are `prompt + completion` (cached is not added twice). The Efficiency score uses `(prompt - cached) + completion`. Change is `100 * (with - without) / without`; negative means fewer tokens. N/A comparisons include their reason in the coverage column; coverage is never estimated.
 

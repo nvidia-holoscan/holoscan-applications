@@ -149,9 +149,12 @@ required by the selected project's documented needs or the requested proof.
     checkout, restrict auto-fixing lint to task paths; before a requested
     commit, validate the exact candidate change, with new files staged, using
     the full `holoscan lint` in a clean disposable checkout rather than
-    rewriting unrelated work. A standalone application without a
-    `.pre-commit-config.yaml` has no lint to run; report that rather than a
-    pass. Sign off requested holoscan-applications commits with
+    rewriting unrelated work. If that lint changes files, apply its fixes to
+    the candidate, restage it, rerun the focused tests, and validate the
+    updated candidate the same way once more; if that run fails or changes
+    files again, stop and report the remaining diff. A standalone application
+    without a `.pre-commit-config.yaml` has no lint to run; report that rather
+    than a pass. Sign off requested holoscan-applications commits with
     `git commit -s`. Do not commit or push unless requested.
 
 ## Troubleshooting
