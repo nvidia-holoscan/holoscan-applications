@@ -86,7 +86,9 @@ For a planning-only request, return the proposed workflow and proof requirements
 without executing commands or changing files. Otherwise continue below.
 
 At any step, a failing effect-bearing CLI command ends this happy path;
-follow Troubleshooting with its exact context. Parse read-only diagnostic
+follow Troubleshooting with its exact context. A lint run whose only failure
+is that its hooks changed files is the exception: continue with step 9, which
+applies those changes and validates again. Parse read-only diagnostic
 results and stop only when a failed capability is required by the module,
 consumer, packaging environment, or requested proof. For example, a failed
 Docker capability blocks a container build; an unavailable display need not
@@ -145,14 +147,16 @@ block an explicitly headless consumer.
    `--dev` only in a task-owned environment that no other work uses and where
    the module is not registered yet: it replaces an existing registration,
    and removal deletes it by module name. Record the interpreter, build
-   directory, location options such as `--local`, and registration or prefix;
-   always remove that registration, with the same options, or that prefix
-   after the consumer attempt, also when it fails, and verify it is gone. A
-   failed cleanup ends this workflow: run nothing more in that environment, do
-   not package or publish, and report incomplete cleanup with the leftover
-   path, also when no debugging skill is available. Discard a task-owned disposable environment only if the user has
-   already authorized that cleanup; otherwise leave it and report its path. A
-   shared environment needs the owner’s repair decision.
+   directory, location (`--local`, `--site-dir`, or a true
+   `HOLOSCAN_CLI_BUILD_LOCAL`), and registration or prefix; always remove that
+   registration in the same location, or that prefix, after the consumer
+   attempt, also when it fails, and verify it is gone. A failed cleanup ends
+   this workflow: run nothing more in that environment, do not package or
+   publish, and report incomplete cleanup with the leftover path, also when no
+   debugging skill is available. Discard a task-owned disposable environment
+   only if the user has already authorized that cleanup; otherwise leave it
+   and report its path. A shared environment needs the owner’s repair
+   decision.
 8. **Package only after behavior proof.** Preview and build the requested
    artifacts, inspect identity/metadata/dependencies/payload, and install each
    format in a clean artifact-only consumer with an import/link and finite

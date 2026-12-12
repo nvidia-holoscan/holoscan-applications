@@ -1,5 +1,5 @@
 ## Description: <br>
-Develop external Holoscan Modules with the Holoscan CLI and use them in apps: operators, demos, tests, bindings, DEB/WHEEL packaging, clean-consumer proof. <br>
+Develop external Holoscan Modules with the Holoscan CLI and use them in apps: operators, demos, tests, bindings, DEB/WHEEL packaging, clean-consumer proof. Failures: holoscan-app-debug-build-run. <br>
 
 This skill is ready for commercial/non-commercial use. <br>
 
@@ -9,7 +9,7 @@ NVIDIA <br>
 ### License/Terms of Use: <br>
 Apache 2.0 <br>
 ## Use Case: <br>
-Developers and engineers building external Holoscan Modules use this skill to take a reusable module from layout and API contract through scaffolding with the Holoscan CLI, implementation, testing, consumer proof in applications, and DEB/wheel packaging with clean-consumer installation checks. <br>
+Developers and engineers use this skill to develop, test, package (DEB/wheel), and prove clean consumption of external, reusable Holoscan Modules with the Holoscan CLI, including operators, Python bindings, and demo applications. <br>
 
 ### Deployment Geography for Use: <br>
 Global <br>
@@ -36,10 +36,10 @@ Mitigation: Review and scan skill before deployment. <br>
 
 
 ## Skill Output: <br>
-**Output Type(s):** [Code, Files, Shell commands, Analysis] <br>
+**Output Type(s):** [Shell commands, Code, Files, Analysis] <br>
 **Output Format:** [Markdown with inline bash code blocks] <br>
 **Output Parameters:** [1D] <br>
-**Other Properties Related to Output:** [Reports layout and identities, public API/demo, metadata and registrations, preview and real command results, test scope, consumer proof, artifact identity/contents/install results, licensing and publication limits, and final worktree state; planning-only requests return a proposed workflow without claiming results.] <br>
+**Other Properties Related to Output:** [None] <br>
 
 ## Evaluation Agents Used: <br>
 - Claude Code (`aws/anthropic/bedrock-claude-opus-5-5`) <br>
@@ -48,7 +48,7 @@ Mitigation: Review and scan skill before deployment. <br>
 
 
 ## Evaluation Tasks: <br>
-10 evaluation tasks (9 positive, 1 negative); 1 attempt per task, each in its own isolated sandbox pod (`k8s-sandbox` environment); with-skill and no-skill baseline conditions. <br>
+10 evaluation tasks (9 positive, 1 negative); 1 attempt per task, each in its own isolated sandbox pod (`k8s-sandbox` environment). <br>
 
 ## Evaluation Metrics Used: <br>
 Reported benchmark dimensions: <br>
@@ -70,24 +70,24 @@ Underlying evaluation signals used in this run: <br>
 
 
 ## Evaluation Results: <br>
-> ✅ **Overall verdict: PASS — Recommended for publication**
+**Overall verdict: PASS — Recommended for publication**
 
-**Publication Recommendation:** Recommended for publication based on the completed evaluation evidence in this report.
+### Publication Recommendation
+
+Recommended for publication based on the completed evaluation evidence in this report.
 
 ### Results at a Glance
 
 | Measure | Claude Code (Baseline → Skill Uplift) | Codex (Baseline → Skill Uplift) |
 |---|---:|---:|
-| Overall | 91.9% — baseline ran, but no comparable score was available; uplift unavailable | Not available |
+| Overall | 92.4% — baseline ran, but no comparable score was available; uplift unavailable | Not available |
 | Security | 100.0% → 100.0% (±0.0 points) | Not available |
-| Correctness | 48.0% → 98.0% (+50.0 points) | Not available |
-| Discoverability | 98.9% — baseline ran, but no comparable score was available; uplift unavailable | Not available |
-| Effectiveness | 18.9% → 68.0% (+49.1 points) | Not available |
-| Efficiency | 94.4% — baseline ran, but no comparable score was available; uplift unavailable | Not available |
+| Correctness | 48.0% → 96.0% (+48.0 points) | Not available |
+| Discoverability | 98.3% — baseline ran, but no comparable score was available; uplift unavailable | Not available |
+| Effectiveness | 18.9% → 73.5% (+54.6 points) | Not available |
+| Efficiency | 94.2% — baseline ran, but no comparable score was available; uplift unavailable | Not available |
 
 **How to read this table:** baseline is the same task attempted without the target skill. Scores are rounded to one decimal; threshold-adjacent values use additional precision so their displayed band matches the verdict. Uplift is derived from those displayed scores and shown in percentage points.
-
-Example: `47.0% → 92.0% (+45.0 points)` means the skill-assisted run scored 92.0%, 45.0 percentage points above its 47.0% no-skill baseline.
 
 A partial dimension was calculated from only the available configured signals; review the detailed report before relying on it.
 
@@ -98,7 +98,7 @@ Shared-source comparisons use the same signals and weights on both conditions. T
 | Agent | Dimension | Basis | Baseline → With skill (uplift) | Explanation |
 | --- | --- | --- | --- | --- |
 | claude-code | Discoverability | Dimension comparison | N/A | Discoverability is not applicable to the no-skill baseline; there is no installed skill to discover. |
-| claude-code | Efficiency | Token-only comparison | 96.2% → 90.9% (-5.3 points) | Only Token Efficiency is comparable; the full dimension scores use different evaluator sources. |
+| claude-code | Efficiency | Token-only comparison | 96.2% → 90.3% (-5.9 points) | Only Token Efficiency is comparable; the full dimension scores use different evaluator sources. |
 
 ### Tier Status
 
@@ -109,7 +109,7 @@ Shared-source comparisons use the same signals and weights on both conditions. T
 | Tier 3 | Live agent evaluation | **PASS** | 2 agent(s); 10 task(s) |
 
 ## Skill Version(s): <br>
-7ac29d6a (source: git SHA, committed 2026-12-11) <br>
+f9e5f49b (source: git SHA, committed 2026-12-12) <br>
 
 ## Ethical Considerations: <br>
 NVIDIA believes Trustworthy AI is a shared responsibility and we have established policies and practices to enable development for a wide array of AI applications. When downloaded or used in accordance with our terms of service, developers should work with their internal team to ensure this skill meets requirements for the relevant industry and use case and addresses unforeseen product misuse. <br>

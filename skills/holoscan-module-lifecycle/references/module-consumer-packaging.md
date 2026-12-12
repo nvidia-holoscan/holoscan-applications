@@ -118,33 +118,34 @@ Build first, then prove Python consumption in one recorded way:
   described under the clean consumer proof below.
 
 Before the consumer attempt, record the interpreter executable, the exact build
-directory, the location options, and the registration or prefix; confirm a
-prefix is absent or empty and is not shared with other work. In a standalone
-Module, `install --dev` registers in the development container unless
-`--local` (host Python) or `--site-dir` selects another location. It replaces
-an existing registration of the module, and its output reports only the new
-one; removal deletes the module's registration by name, whatever build it
-points to, so an existing one cannot be restored. Register only in a
-task-owned environment that no other work uses until cleanup ends, after
-confirming that its site-packages has neither `holoscan-<name>-dev.pth` nor a
-legacy `holoscan_<module_slug>_dev.py`; if either exists, or the environment
-is shared, leave it and prove the installed component or the wheel instead.
-Record the paths that `install --dev` or `cmake --install` reports, and the
-resolved file of the imported package.
+directory, the location options, the `HOLOSCAN_CLI_BUILD_LOCAL` value, and the
+registration or prefix; confirm a prefix is absent or empty and is not shared
+with other work. In a standalone Module, `install --dev` registers in the
+development container unless `--local` or a true `HOLOSCAN_CLI_BUILD_LOCAL` in
+the environment selects the Python that runs the CLI, or `--site-dir` selects a
+directory. It replaces an existing registration of the module, and its output
+reports only the new one; removal deletes the module's registration by name,
+whatever build it points to, so an existing one cannot be restored. Register
+only in a task-owned environment that no other work uses until cleanup ends,
+after confirming that the site-packages this location selects has neither
+`holoscan-<name>-dev.pth` nor a legacy `holoscan_<module_slug>_dev.py`; if
+either exists, or the environment is shared, leave it and prove the installed
+component or the wheel instead. Record the paths that `install --dev` or
+`cmake --install` reports, and the resolved file of the imported package.
 
 Use a `finally` block or equivalent guaranteed cleanup path around the consumer
 attempt, even if the consumer failed. Remove only a development registration
-that this task created, with `holoscan install <module> --dev --uninstall` and
-the registration's location options, for example `--local` for host Python.
-Without them, removal runs in the development container and leaves a host
-registration in place. Always name the module: without a name, as in the
-removal hint that the CLI prints, it removes every Holoscan development
-registration in that environment. Then confirm in a new Python process that
-the import no longer resolves to the build. Remove only the task-owned
-prefix. Cleanup succeeds only when removal returns zero and the registration
-or prefix no longer exists; verify a prefix with `Path.exists()` or an
-equivalent filesystem check. A successful removal of a different path is not
-proof.
+that this task created, with `holoscan install <module> --dev --uninstall` in
+the registration's location: the same location options, for example `--local`
+for host Python, and the same `HOLOSCAN_CLI_BUILD_LOCAL` value. Otherwise
+removal can run in another location, such as the development container, and
+leave the registration in place. Always name the module: without a name, as in
+the removal hint that the CLI prints, it removes every Holoscan development
+registration in that environment. Then confirm in a new Python process that the
+import no longer resolves to the build. Remove only the task-owned prefix.
+Cleanup succeeds only when removal returns zero and the registration or prefix
+no longer exists; verify a prefix with `Path.exists()` or an equivalent
+filesystem check. A successful removal of a different path is not proof.
 
 On a removal failure or a remaining registration or prefix, stop
 consumer/package work and report the interpreter, the registration or prefix

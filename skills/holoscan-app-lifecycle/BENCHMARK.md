@@ -10,7 +10,7 @@ Recommended for publication based on the completed evaluation evidence in this r
 
 - Skill: `holoscan-app-lifecycle`
 - Validation status: `passed`
-- Evaluation date: 2026-12-11
+- Evaluation date: 2026-12-12
 - Evaluator version: `1.6.15`
 - Agents: Claude Code (`aws/anthropic/bedrock-claude-opus-5-5`), Codex (`openai/openai/gpt-6.1-sol`)
 - Tasks: 7 evaluation tasks (4 positive, 3 negative)
@@ -19,8 +19,8 @@ Recommended for publication based on the completed evaluation evidence in this r
 - Environment: `k8s-sandbox`
 - Tier 2 evidence: required for publication
 - Tier 3 evidence: required for publication
-- Tier 3 run ID: `20261211_231232_720_07229f3e4ecc`
-- Source digest: `sha256:755337d3ac879b01e63f854e70e305b1a42045f753c5adf0e3b8f4e0ee427085` (skill-evaluator-source-tree/2)
+- Tier 3 run ID: `20261212_015616_296_fe7f61ec38c9`
+- Source digest: `sha256:0759f37c25fe81bf0fbf3f3198e0e41d456465a78fa71e7d793e4367c0dd056b` (skill-evaluator-source-tree/2)
 - To reproduce this CI attempt policy, pass `--n-attempts 1 --no-stop-on-pass` to override `evals/config.yml`.
 
 Each task attempt ran in its own isolated sandbox pod.
@@ -53,12 +53,12 @@ The three-tier evaluation checks whether the skill:
 
 | Measure | Claude Code (Baseline → Skill Uplift) | Codex (Baseline → Skill Uplift) |
 |---|---:|---:|
-| Overall | 94.0% — baseline ran, but no comparable score was available; uplift unavailable | Not available |
+| Overall | 92.4% — baseline ran, but no comparable score was available; uplift unavailable | Not available |
 | Security | 100.0% → 100.0% (±0.0 points) | Not available |
-| Correctness | 28.6% → 100.0% (+71.4 points) | Not available |
-| Discoverability | 98.8% — baseline ran, but no comparable score was available; uplift unavailable | Not available |
-| Effectiveness | 21.3% → 76.5% (+55.2 points) | Not available |
-| Efficiency | 94.5% — baseline ran, but no comparable score was available; uplift unavailable | Not available |
+| Correctness | 45.7% → 97.1% (+51.4 points) | Not available |
+| Discoverability | 100.0% — baseline ran, but no comparable score was available; uplift unavailable | Not available |
+| Effectiveness | 24.3% → 73.5% (+49.2 points) | Not available |
+| Efficiency | 91.5% — baseline ran, but no comparable score was available; uplift unavailable | Not available |
 
 **How to read this table:** baseline is the same task attempted without the target skill. Scores are rounded to one decimal; threshold-adjacent values use additional precision so their displayed band matches the verdict. Uplift is derived from those displayed scores and shown in percentage points.
 
@@ -73,7 +73,7 @@ Shared-source comparisons use the same signals and weights on both conditions. T
 | Agent | Dimension | Basis | Baseline → With skill (uplift) | Explanation |
 | --- | --- | --- | --- | --- |
 | claude-code | Discoverability | Dimension comparison | N/A | Discoverability is not applicable to the no-skill baseline; there is no installed skill to discover. |
-| claude-code | Efficiency | Token-only comparison | 97.1% → 93.2% (-3.9 points) | Only Token Efficiency is comparable; the full dimension scores use different evaluator sources. |
+| claude-code | Efficiency | Token-only comparison | 96.4% → 92.8% (-3.6 points) | Only Token Efficiency is comparable; the full dimension scores use different evaluator sources. |
 
 ## Token Usage
 
@@ -81,23 +81,23 @@ Actual Tier 3 execution usage is reported for every observed agent/case pair and
 
 | Agent | Dataset case | With skill | Without skill | Delta | Change | Coverage |
 |---|---|---:|---:|---:|---:|---|
-| claude-code | All cases | 852,603 | 500,186 | +352,417 | +70.46% | skill 7/7; base 7/7 |
-| claude-code | holoscan-app-lifecycle-004 | 24,673 | 24,917 | -244 | -0.98% | skill 1/1; base 1/1 |
-| claude-code | holoscan-app-lifecycle-006 | 24,723 | 49,775 | -25,052 | -50.33% | skill 1/1; base 1/1 |
-| claude-code | holoscan-app-lifecycle-007 | 200,028 | 74,406 | +125,622 | +168.83% | skill 1/1; base 1/1 |
-| claude-code | holoscan-app-lifecycle-011 | 160,544 | 100,630 | +59,914 | +59.54% | skill 1/1; base 1/1 |
-| claude-code | holoscan-app-lifecycle-013 | 256,318 | 100,961 | +155,357 | +153.88% | skill 1/1; base 1/1 |
-| claude-code | holoscan-app-lifecycle-014 | 161,900 | 100,179 | +61,721 | +61.61% | skill 1/1; base 1/1 |
-| claude-code | holoscan-app-lifecycle-015 | 24,417 | 49,318 | -24,901 | -50.49% | skill 1/1; base 1/1 |
-| codex | All cases | 515,556 | 565,138 | -49,582 | -8.77% | skill 7/7; base 7/7 |
-| codex | holoscan-app-lifecycle-004 | 13,542 | 13,596 | -54 | -0.40% | skill 1/1; base 1/1 |
-| codex | holoscan-app-lifecycle-006 | 13,633 | 27,941 | -14,308 | -51.21% | skill 1/1; base 1/1 |
-| codex | holoscan-app-lifecycle-007 | 88,005 | 342,388 | -254,383 | -74.30% | skill 1/1; base 1/1 |
-| codex | holoscan-app-lifecycle-011 | 143,442 | 83,091 | +60,351 | +72.63% | skill 1/1; base 1/1 |
-| codex | holoscan-app-lifecycle-013 | 97,887 | 57,621 | +40,266 | +69.88% | skill 1/1; base 1/1 |
-| codex | holoscan-app-lifecycle-014 | 145,621 | 26,989 | +118,632 | +439.56% | skill 1/1; base 1/1 |
-| codex | holoscan-app-lifecycle-015 | 13,426 | 13,512 | -86 | -0.64% | skill 1/1; base 1/1 |
-| ALL AGENTS | Dataset aggregate | 1,368,159 | 1,065,324 | +302,835 | +28.43% | skill 14/14; base 14/14 |
+| claude-code | All cases | 906,134 | 601,078 | +305,056 | +50.75% | skill 7/7; base 7/7 |
+| claude-code | holoscan-app-lifecycle-004 | 24,643 | 24,818 | -175 | -0.71% | skill 1/1; base 1/1 |
+| claude-code | holoscan-app-lifecycle-006 | 24,614 | 49,690 | -25,076 | -50.46% | skill 1/1; base 1/1 |
+| claude-code | holoscan-app-lifecycle-007 | 160,139 | 74,364 | +85,775 | +115.34% | skill 1/1; base 1/1 |
+| claude-code | holoscan-app-lifecycle-011 | 198,112 | 75,782 | +122,330 | +161.42% | skill 1/1; base 1/1 |
+| claude-code | holoscan-app-lifecycle-013 | 212,465 | 100,879 | +111,586 | +110.61% | skill 1/1; base 1/1 |
+| claude-code | holoscan-app-lifecycle-014 | 261,779 | 225,819 | +35,960 | +15.92% | skill 1/1; base 1/1 |
+| claude-code | holoscan-app-lifecycle-015 | 24,382 | 49,726 | -25,344 | -50.97% | skill 1/1; base 1/1 |
+| codex | All cases | 591,073 | 484,074 | +106,999 | +22.10% | skill 7/7; base 7/7 |
+| codex | holoscan-app-lifecycle-004 | 13,612 | 13,478 | +134 | +0.99% | skill 1/1; base 1/1 |
+| codex | holoscan-app-lifecycle-006 | 13,747 | 31,886 | -18,139 | -56.89% | skill 1/1; base 1/1 |
+| codex | holoscan-app-lifecycle-007 | 130,804 | 256,055 | -125,251 | -48.92% | skill 1/1; base 1/1 |
+| codex | holoscan-app-lifecycle-011 | 145,251 | 55,510 | +89,741 | +161.67% | skill 1/1; base 1/1 |
+| codex | holoscan-app-lifecycle-013 | 97,580 | 56,211 | +41,369 | +73.60% | skill 1/1; base 1/1 |
+| codex | holoscan-app-lifecycle-014 | 176,648 | 57,351 | +119,297 | +208.01% | skill 1/1; base 1/1 |
+| codex | holoscan-app-lifecycle-015 | 13,431 | 13,583 | -152 | -1.12% | skill 1/1; base 1/1 |
+| ALL AGENTS | Dataset aggregate | 1,497,207 | 1,085,152 | +412,055 | +37.97% | skill 14/14; base 14/14 |
 
 Prompt tokens include cached reads, so total tokens are `prompt + completion` (cached is not added twice). The Efficiency score uses `(prompt - cached) + completion`. Change is `100 * (with - without) / without`; negative means fewer tokens. N/A comparisons include their reason in the coverage column; coverage is never estimated.
 

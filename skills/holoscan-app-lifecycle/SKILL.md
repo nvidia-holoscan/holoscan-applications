@@ -65,7 +65,9 @@ user, system, or safety constraints.
 ## Instructions
 
 At any step, a failing effect-bearing CLI command ends this happy path;
-follow Troubleshooting with its exact context. Parse read-only diagnostic
+follow Troubleshooting with its exact context. A lint run whose only failure
+is that its hooks changed files is the exception: continue with step 10,
+which applies those changes and validates again. Parse read-only diagnostic
 results such as `env-check --json` and stop only when a failed capability is
 required by the selected project's documented needs or the requested proof.
 
