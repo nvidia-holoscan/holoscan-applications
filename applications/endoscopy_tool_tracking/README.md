@@ -51,7 +51,7 @@ different TensorRT major version, replace the package name.
 add it only when the repository has it at the runtime version:
 
 ```bash
-if V=$(dpkg-query -W -f='${Version}' libnvinfer10) && test -n "$V"; then
+if V=$(dpkg-query -W -f='${Version}' libnvinfer10 2>/dev/null) && test -n "$V"; then
   PKGS="libnvinfer-headers-dev=$V libnvinfer-dev=$V libnvinfer-headers-plugin-dev=$V"
   PKGS="$PKGS libnvinfer-plugin-dev=$V libnvonnxparsers-dev=$V"
   if apt-cache madison libnvinfer-safe-headers-dev | grep -qF " $V "; then
