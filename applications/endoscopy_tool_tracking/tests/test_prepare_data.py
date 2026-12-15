@@ -36,6 +36,7 @@ class PrepareDataTest(unittest.TestCase):
         *,
         fail: bool = False,
         filters: tuple[str, ...] = ("format", "scale"),
+        decoders: tuple[str, ...] = ("h264", "hevc"),
         directory: Path | None = None,
     ) -> Path:
         fake_ffmpeg = (directory or self.bin_dir) / "ffmpeg"
@@ -45,6 +46,13 @@ class PrepareDataTest(unittest.TestCase):
             import sys
 
             args = sys.argv[1:]
+            if "-decoders" in args:
+                print("Decoders:")
+                print(" V..... = Video")
+                print(" ------")
+                for name in {decoders!r}:
+                    print(f" V....D {{name:<20}} Fixture decoder (codec h264)")
+                raise SystemExit(0)
             if "-filters" in args:
                 print("Filters:")
                 print("  T.. = Timeline support")
@@ -185,8 +193,31 @@ class PrepareDataTest(unittest.TestCase):
         result = self._run("--archive", archive, "--output", output, "--frames", 1)
 
         self.assertEqual(result.returncode, 1)
-        self.assertIn("has no 'scale' filter", result.stderr)
+        self.assertIn("does not have the 'scale' filter", result.stderr)
         self.assertIn("--ffmpeg", result.stderr)
+        self.assertFalse(output.exists())
+
+    def test_rejects_ffmpeg_without_native_h264_decoder_before_preparing_data(self) -> None:
+        archive = self._write_archive()
+        output = self.root / "prepared"
+        self._write_fake_ffmpeg(decoders=("h264_cuvid", "h264_nvv4l2dec"))
+
+        result = self._run("--archive", archive, "--output", output, "--frames", 1)
+
+        self.assertEqual(result.returncode, 1)
+        self.assertIn("does not have the 'h264' decoder.", result.stderr)
+        self.assertNotIn("filter", result.stderr.split(". Install")[0])
+        self.assertFalse(output.exists())
+
+    def test_reports_missing_decoder_and_filter_together(self) -> None:
+        archive = self._write_archive()
+        output = self.root / "prepared"
+        self._write_fake_ffmpeg(decoders=("h264_cuvid",), filters=("format",))
+
+        result = self._run("--archive", archive, "--output", output, "--frames", 1)
+
+        self.assertEqual(result.returncode, 1)
+        self.assertIn("the 'h264' decoder and the 'scale' filter", result.stderr)
         self.assertFalse(output.exists())
 
     def test_ffmpeg_option_selects_an_executable_outside_path(self) -> None:
