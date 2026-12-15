@@ -13,6 +13,7 @@
 #include <algorithm>
 #include <array>
 #include <cerrno>
+#include <csignal>
 #include <cstddef>
 #include <cstdint>
 #include <cstdlib>
@@ -141,6 +142,34 @@ void write_binary(const std::filesystem::path& path, const void* data, std::size
     throw;
   }
 }
+
+// Some TensorRT builders, for example 10.13, install SIGINT and SIGTERM handlers
+// for the engine build and do not restore the previous sa_mask and sa_flags.
+// A managed Holoscan run reports that drift as RUNTIME_MANAGED_SIGNAL_RESTORE_FAILED.
+// The managed signal mask keeps the two signals blocked, thus the temporary
+// handlers never run. Restore the exact dispositions when TensorRT work is done.
+class SignalDispositionGuard final {
+ public:
+  SignalDispositionGuard() noexcept {
+    for (std::size_t index = 0; index < kSignals.size(); ++index) {
+      saved_[index] = ::sigaction(kSignals[index], nullptr, &actions_[index]) == 0;
+    }
+  }
+  ~SignalDispositionGuard() {
+    for (std::size_t index = 0; index < kSignals.size(); ++index) {
+      if (saved_[index]) {
+        (void)::sigaction(kSignals[index], &actions_[index], nullptr);
+      }
+    }
+  }
+  SignalDispositionGuard(const SignalDispositionGuard&) = delete;
+  SignalDispositionGuard& operator=(const SignalDispositionGuard&) = delete;
+
+ private:
+  static constexpr std::array<int, 2> kSignals{SIGINT, SIGTERM};
+  std::array<struct sigaction, 2> actions_{};
+  std::array<bool, 2> saved_{};
+};
 
 void validate_engine(nvinfer1::ICudaEngine& engine) {
   struct Binding {
@@ -394,6 +423,7 @@ void LstmInferenceOp::load_or_build_engine() {
 }
 
 void LstmInferenceOp::start() try {
+  const SignalDispositionGuard signal_dispositions;
   release();
   load_or_build_engine();
   execution_context_ = engine_->createExecutionContext();
