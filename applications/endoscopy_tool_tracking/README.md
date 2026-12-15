@@ -29,7 +29,7 @@ variants, and GXF recording formats are outside this first application.
   (`nvinfer`, `nvinfer_plugin`, `nvonnxparser`).
 - Python 3.12–3.14 and the CLI pinned in the repository's
   [requirements.txt](../../requirements.txt) for repository workflows.
-- FFmpeg for the one-time video conversion.
+- FFmpeg with libswscale (the `scale` filter) for the one-time video conversion.
 
 The application uses a small model-specific inference operator because its
 recurrent cell/hidden states must persist between frames. The SDK supplies Core
@@ -55,6 +55,17 @@ existing download and `--force` to replace prepared assets or change the frame
 limit. Existing valid assets are reused by default. A failed conversion leaves
 previously prepared assets intact. Alternatively, supply an ONNX model and
 RGB24 video directly. The application never downloads or converts data at runtime.
+
+The conversion needs an FFmpeg build that includes libswscale. The FFmpeg package
+from the Jetson (L4T) repository does not include it, and `prepare_data.py` stops
+with a message about the missing `scale` filter. Install a full FFmpeg build in a
+different directory. Then put that directory first in `PATH`, or select the
+executable:
+
+```bash
+python3 applications/endoscopy_tool_tracking/prepare_data.py \
+  --output data/endoscopy --frames 300 --ffmpeg /path/to/ffmpeg
+```
 
 The model and sample video are provided by the Research Group CAMMA, IHU
 Strasbourg, and the University of Strasbourg. Their terms are provided with the
