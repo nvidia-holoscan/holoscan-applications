@@ -44,10 +44,12 @@ The Holoscan SDK container images include the TensorRT development packages.
 The Holoscan SDK Debian packages install only the TensorRT runtime. For a build
 on the host (`--local`), install the development packages at the version of the
 installed runtime. An installation without a version selects the newest
-TensorRT release, which can be a different major version from the runtime:
+TensorRT release, which can be a different major version from the runtime.
+Holoscan SDK 5.x uses the TensorRT 10 runtime package `libnvinfer10`. For a
+different TensorRT major version, replace the package name:
 
 ```bash
-V=$(dpkg-query -W -f='${Version}' libnvinfer10)
+V=$(dpkg-query -W -f='${Version}' libnvinfer10) && test -n "$V"
 sudo apt-get install \
   libnvinfer-headers-dev=$V libnvinfer-safe-headers-dev=$V libnvinfer-dev=$V \
   libnvinfer-headers-plugin-dev=$V libnvinfer-plugin-dev=$V libnvonnxparsers-dev=$V
