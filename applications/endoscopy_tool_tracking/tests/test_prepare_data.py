@@ -31,14 +31,34 @@ class PrepareDataTest(unittest.TestCase):
     def tearDown(self) -> None:
         self.temporary_directory.cleanup()
 
-    def _write_fake_ffmpeg(self, *, fail: bool = False) -> None:
-        fake_ffmpeg = self.bin_dir / "ffmpeg"
+    def _write_fake_ffmpeg(
+        self,
+        *,
+        fail: bool = False,
+        filters: tuple[str, ...] = ("format", "scale"),
+        decoders: tuple[str, ...] = ("h264", "hevc"),
+        directory: Path | None = None,
+    ) -> Path:
+        fake_ffmpeg = (directory or self.bin_dir) / "ffmpeg"
         body = f"""\
             #!{sys.executable}
             import pathlib
             import sys
 
             args = sys.argv[1:]
+            if "-decoders" in args:
+                print("Decoders:")
+                print(" V..... = Video")
+                print(" ------")
+                for name in {decoders!r}:
+                    print(f" V....D {{name:<20}} Fixture decoder (codec h264)")
+                raise SystemExit(0)
+            if "-filters" in args:
+                print("Filters:")
+                print("  T.. = Timeline support")
+                for name in {filters!r}:
+                    print(f" .. {{name:<17}} V->V       Fixture filter.")
+                raise SystemExit(0)
             if {fail!r}:
                 print("fixture conversion failed", file=sys.stderr)
                 raise SystemExit(9)
@@ -54,6 +74,7 @@ class PrepareDataTest(unittest.TestCase):
             """
         fake_ffmpeg.write_text(textwrap.dedent(body), encoding="utf-8")
         fake_ffmpeg.chmod(fake_ffmpeg.stat().st_mode | stat.S_IXUSR)
+        return fake_ffmpeg
 
     def _write_archive(
         self,
@@ -163,6 +184,63 @@ class PrepareDataTest(unittest.TestCase):
         self.assertIn("ffmpeg", result.stderr)
         self.assertEqual(model.read_bytes(), b"existing model")
         self.assertEqual(video.read_bytes()[:1], b"E")
+
+    def test_rejects_ffmpeg_without_scale_filter_before_preparing_data(self) -> None:
+        archive = self._write_archive()
+        output = self.root / "prepared"
+        self._write_fake_ffmpeg(filters=("format", "scale_cuda", "nvbufsurftransform"))
+
+        result = self._run("--archive", archive, "--output", output, "--frames", 1)
+
+        self.assertEqual(result.returncode, 1)
+        self.assertIn("does not have the 'scale' filter", result.stderr)
+        self.assertIn("--ffmpeg", result.stderr)
+        self.assertFalse(output.exists())
+
+    def test_rejects_ffmpeg_without_native_h264_decoder_before_preparing_data(self) -> None:
+        archive = self._write_archive()
+        output = self.root / "prepared"
+        self._write_fake_ffmpeg(decoders=("h264_cuvid", "h264_nvv4l2dec"))
+
+        result = self._run("--archive", archive, "--output", output, "--frames", 1)
+
+        self.assertEqual(result.returncode, 1)
+        self.assertIn("does not have the 'h264' decoder.", result.stderr)
+        self.assertNotIn("filter", result.stderr.split(". Install")[0])
+        self.assertFalse(output.exists())
+
+    def test_reports_missing_decoder_and_filter_together(self) -> None:
+        archive = self._write_archive()
+        output = self.root / "prepared"
+        self._write_fake_ffmpeg(decoders=("h264_cuvid",), filters=("format",))
+
+        result = self._run("--archive", archive, "--output", output, "--frames", 1)
+
+        self.assertEqual(result.returncode, 1)
+        self.assertIn("the 'h264' decoder and the 'scale' filter", result.stderr)
+        self.assertFalse(output.exists())
+
+    def test_ffmpeg_option_selects_an_executable_outside_path(self) -> None:
+        archive = self._write_archive()
+        output = self.root / "prepared"
+        self._write_fake_ffmpeg(filters=("format",))
+        other = self.root / "other"
+        other.mkdir()
+        selected = self._write_fake_ffmpeg(directory=other)
+
+        result = self._run(
+            "--archive", archive, "--output", output, "--frames", 1, "--ffmpeg", selected
+        )
+
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual((output / "surgical_video.rgb").stat().st_size, FRAME_BYTES)
+
+        result = self._run(
+            "--archive", archive, "--output", self.root / "missing", "--ffmpeg", other / "absent"
+        )
+
+        self.assertEqual(result.returncode, 1)
+        self.assertIn("was not found", result.stderr)
 
 
 if __name__ == "__main__":

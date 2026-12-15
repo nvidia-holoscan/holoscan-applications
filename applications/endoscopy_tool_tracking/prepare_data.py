@@ -24,6 +24,8 @@ SOURCE_VIDEO_NAME = "surgical_video.264"
 OUTPUT_VIDEO_NAME = "surgical_video.rgb"
 FRAME_BYTES = 854 * 480 * 3
 DEFAULT_FRAMES = 300
+REQUIRED_DECODER = "h264"
+REQUIRED_FILTER = "scale"
 
 
 class PreparationError(RuntimeError):
@@ -61,6 +63,12 @@ def parse_arguments(arguments: list[str] | None = None) -> argparse.Namespace:
         default=DEFAULT_FRAMES,
         metavar="N",
         help="maximum frames to convert (default: 300, about 10 seconds; 0 converts all)",
+    )
+    parser.add_argument(
+        "--ffmpeg",
+        default="ffmpeg",
+        metavar="PATH",
+        help="FFmpeg executable with the h264 decoder and libswscale (default: ffmpeg in PATH)",
     )
     parser.add_argument(
         "--force",
@@ -152,12 +160,55 @@ def download_archive(destination: Path) -> None:
         raise PreparationError("failed to download the NGC sample archive") from error
 
 
-def convert_video(source: Path, destination: Path, frames: int) -> None:
-    """Convert H.264 input to a contiguous, tightly packed RGB24 stream."""
-    ffmpeg = shutil.which("ffmpeg")
-    if ffmpeg is None:
-        raise PreparationError("ffmpeg was not found in PATH")
+def ffmpeg_listing(ffmpeg: str, option: str) -> list[list[str]]:
+    """Return the whitespace-separated fields of each line of an FFmpeg listing."""
+    listing = subprocess.run(
+        [ffmpeg, "-hide_banner", option],
+        stdin=subprocess.DEVNULL,
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    if listing.returncode != 0:
+        raise PreparationError(f"cannot read the {option} listing of {ffmpeg}")
+    return [line.split() for line in listing.stdout.splitlines()]
 
+
+def find_ffmpeg(executable: str) -> str:
+    """Locate an FFmpeg executable that can decode H.264 and convert to RGB24."""
+    ffmpeg = shutil.which(executable)
+    if ffmpeg is None:
+        raise PreparationError(f"FFmpeg executable was not found: {executable}")
+
+    # The conversion needs the native H.264 decoder and the scale filter from
+    # libswscale. Some builds, such as the Jetson (L4T) package, have neither
+    # and then fail with an unrelated message after the download.
+    missing = []
+    decoders = {
+        fields[1]
+        for fields in ffmpeg_listing(ffmpeg, "-decoders")
+        if len(fields) >= 2 and fields[0].startswith("V")
+    }
+    if REQUIRED_DECODER not in decoders:
+        missing.append(f"the '{REQUIRED_DECODER}' decoder")
+    filters = {
+        fields[1]
+        for fields in ffmpeg_listing(ffmpeg, "-filters")
+        if len(fields) >= 3 and "->" in fields[2]
+    }
+    if REQUIRED_FILTER not in filters:
+        missing.append(f"the '{REQUIRED_FILTER}' filter (libswscale)")
+    if missing:
+        raise PreparationError(
+            f"{ffmpeg} does not have {' and '.join(missing)}. Install an FFmpeg build "
+            f"that includes the native '{REQUIRED_DECODER}' decoder and libswscale, "
+            "then put it first in PATH or select it with --ffmpeg"
+        )
+    return ffmpeg
+
+
+def convert_video(ffmpeg: str, source: Path, destination: Path, frames: int) -> None:
+    """Convert H.264 input to a contiguous, tightly packed RGB24 stream."""
     command = [
         ffmpeg,
         "-nostdin",
@@ -167,7 +218,7 @@ def convert_video(source: Path, destination: Path, frames: int) -> None:
         str(source),
         "-an",
         "-vf",
-        "scale=854:480",
+        f"{REQUIRED_FILTER}=854:480",
         "-pix_fmt",
         "rgb24",
         "-f",
@@ -213,6 +264,9 @@ def prepare_data(options: argparse.Namespace) -> None:
                 f"refusing to replace invalid existing assets without --force: {joined}"
             )
 
+    # Reject an unusable FFmpeg before the download.
+    ffmpeg = find_ffmpeg(options.ffmpeg)
+
     output.mkdir(parents=True, exist_ok=True)
     if not output.is_dir():
         raise PreparationError(f"output is not a directory: {output}")
@@ -228,7 +282,7 @@ def prepare_data(options: argparse.Namespace) -> None:
 
         staged_model, source_video = extract_required_files(archive_path, staging)
         staged_video = staging / OUTPUT_VIDEO_NAME
-        convert_video(source_video, staged_video, options.frames)
+        convert_video(ffmpeg, source_video, staged_video, options.frames)
 
         if options.force or not model_is_valid:
             staged_model.replace(model_destination)
