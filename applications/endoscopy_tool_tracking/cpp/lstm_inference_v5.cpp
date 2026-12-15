@@ -8,6 +8,7 @@
 #include <NvInferPlugin.h>
 #include <NvOnnxParser.h>
 #include <cuda_runtime_api.h>
+#include <sys/syscall.h>
 #include <unistd.h>
 
 #include <algorithm>
@@ -148,17 +149,23 @@ void write_binary(const std::filesystem::path& path, const void* data, std::size
 // A managed Holoscan run reports that drift as RUNTIME_MANAGED_SIGNAL_RESTORE_FAILED.
 // The managed signal mask keeps the two signals blocked, thus the temporary
 // handlers never run. Restore the exact dispositions when TensorRT work is done.
+//
+// The guard uses the rt_sigaction system call directly and keeps the kernel
+// structure as opaque bytes. The glibc sigaction() wrapper adds SA_RESTORER on
+// x86_64, which is also a change from the initial disposition.
 class SignalDispositionGuard final {
  public:
   SignalDispositionGuard() noexcept {
     for (std::size_t index = 0; index < kSignals.size(); ++index) {
-      saved_[index] = ::sigaction(kSignals[index], nullptr, &actions_[index]) == 0;
+      saved_[index] = read(kSignals[index], actions_[index]);
     }
   }
   ~SignalDispositionGuard() {
     for (std::size_t index = 0; index < kSignals.size(); ++index) {
-      if (saved_[index]) {
-        (void)::sigaction(kSignals[index], &actions_[index], nullptr);
+      KernelAction current{};
+      if (saved_[index] && read(kSignals[index], current) && current != actions_[index]) {
+        (void)::syscall(SYS_rt_sigaction, kSignals[index], actions_[index].data(), nullptr,
+                        kKernelSignalSetBytes);
       }
     }
   }
@@ -166,8 +173,17 @@ class SignalDispositionGuard final {
   SignalDispositionGuard& operator=(const SignalDispositionGuard&) = delete;
 
  private:
+  // The kernel sigaction structure is at most four 8-byte fields on 64-bit Linux.
+  using KernelAction = std::array<std::uint64_t, 8>;
+  static constexpr std::size_t kKernelSignalSetBytes = 8U;
   static constexpr std::array<int, 2> kSignals{SIGINT, SIGTERM};
-  std::array<struct sigaction, 2> actions_{};
+
+  [[nodiscard]] static bool read(int signal, KernelAction& action) noexcept {
+    action.fill(0U);
+    return ::syscall(SYS_rt_sigaction, signal, nullptr, action.data(), kKernelSignalSetBytes) == 0;
+  }
+
+  std::array<KernelAction, 2> actions_{};
   std::array<bool, 2> saved_{};
 };
 
