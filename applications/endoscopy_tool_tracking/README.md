@@ -51,13 +51,16 @@ different TensorRT major version, replace the package name.
 add it only when the repository has it at the runtime version:
 
 ```bash
-V=$(dpkg-query -W -f='${Version}' libnvinfer10) && test -n "$V"
-PKGS="libnvinfer-headers-dev=$V libnvinfer-dev=$V libnvinfer-headers-plugin-dev=$V"
-PKGS="$PKGS libnvinfer-plugin-dev=$V libnvonnxparsers-dev=$V"
-if apt-cache madison libnvinfer-safe-headers-dev | grep -qF " $V "; then
-  PKGS="$PKGS libnvinfer-safe-headers-dev=$V"
+if V=$(dpkg-query -W -f='${Version}' libnvinfer10) && test -n "$V"; then
+  PKGS="libnvinfer-headers-dev=$V libnvinfer-dev=$V libnvinfer-headers-plugin-dev=$V"
+  PKGS="$PKGS libnvinfer-plugin-dev=$V libnvonnxparsers-dev=$V"
+  if apt-cache madison libnvinfer-safe-headers-dev | grep -qF " $V "; then
+    PKGS="$PKGS libnvinfer-safe-headers-dev=$V"
+  fi
+  sudo apt-get install $PKGS
+else
+  echo "libnvinfer10 is not installed. Use the installed TensorRT runtime package name." >&2
 fi
-sudo apt-get install $PKGS
 ```
 
 The application also builds with TensorRT 11. TensorRT 11 has no FP16 builder
