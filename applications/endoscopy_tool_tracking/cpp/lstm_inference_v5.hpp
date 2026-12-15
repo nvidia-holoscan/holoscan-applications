@@ -31,6 +31,7 @@ struct LstmInferenceParams {
   std::string engine_cache_dir;
   bool force_engine_update{false};
   // FP16 produces NaN outputs for this recurrent model on GB10 / TensorRT 10.16.
+  // TensorRT 11 and later have no FP16 builder flag and reject this option.
   bool enable_fp16{false};
   std::uint64_t max_workspace_size{2'147'483'648ULL};
 };

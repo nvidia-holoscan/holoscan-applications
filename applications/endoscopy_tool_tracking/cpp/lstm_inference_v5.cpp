@@ -332,11 +332,16 @@ void LstmInferenceOp::load_or_build_engine() {
   }
   config->setMemoryPoolLimit(nvinfer1::MemoryPoolType::kWORKSPACE, p.max_workspace_size);
   if (p.enable_fp16) {
+#if NV_TENSORRT_MAJOR >= 11
+    // TensorRT 11 removed BuilderFlag::kFP16. The model sets the tensor precision.
+    throw std::runtime_error("enable_fp16 is not available with TensorRT 11 or later");
+#else
     // Keep the supported TensorRT 10 flag despite its deprecation, as HoloInfer does.
 #pragma GCC diagnostic push
 #pragma GCC diagnostic ignored "-Wdeprecated-declarations"
     config->setFlag(nvinfer1::BuilderFlag::kFP16);
 #pragma GCC diagnostic pop
+#endif
   }
 
   // TensorRT's builder owns profiles. Supply the actual supported dimensions,

@@ -28,11 +28,22 @@ if(ENDOSCOPY_ENABLE_VISUALIZATION)
   find_package(holoscan 5.0 REQUIRED CONFIG COMPONENTS visualization)
 endif()
 
-find_path(TENSORRT_INCLUDE_DIR NvInfer.h REQUIRED
+find_path(TENSORRT_INCLUDE_DIR NvInfer.h
   PATH_SUFFIXES x86_64-linux-gnu aarch64-linux-gnu)
-find_library(TENSORRT_LIBRARY nvinfer REQUIRED)
-find_library(TENSORRT_PLUGIN_LIBRARY nvinfer_plugin REQUIRED)
-find_library(TENSORRT_ONNX_LIBRARY nvonnxparser REQUIRED)
+find_library(TENSORRT_LIBRARY nvinfer)
+find_library(TENSORRT_PLUGIN_LIBRARY nvinfer_plugin)
+find_library(TENSORRT_ONNX_LIBRARY nvonnxparser)
+foreach(_endoscopy_tensorrt_item IN ITEMS TENSORRT_INCLUDE_DIR TENSORRT_LIBRARY
+    TENSORRT_PLUGIN_LIBRARY TENSORRT_ONNX_LIBRARY)
+  if(NOT ${_endoscopy_tensorrt_item})
+    # The Holoscan SDK Debian packages install only the TensorRT runtime.
+    message(FATAL_ERROR
+      "TensorRT development files were not found (${_endoscopy_tensorrt_item}). "
+      "Install libnvinfer-dev, libnvinfer-plugin-dev, and libnvonnxparsers-dev "
+      "at the version of the installed TensorRT runtime. Refer to the "
+      "Dependencies section of the application README.")
+  endif()
+endforeach()
 
 add_executable(endoscopy_tool_tracking
   main.cpp lstm_inference_v5.cpp video_preprocessor.cu tool_tracking_postprocessor_v5.cu)
