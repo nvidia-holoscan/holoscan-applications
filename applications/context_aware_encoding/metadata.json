@@ -1,0 +1,61 @@
+{
+  "application": {
+    "name": "Context-Aware Encoding",
+    "description": "One C++ application for context-aware video encoding on Holoscan 5.x: a selectable use case turns each frame into a policy map, and a shared pipeline encodes the frame with per-block QP offsets derived from it.",
+    "authors": [
+      {
+        "name": "Aditya Singh",
+        "affiliation": "NVIDIA"
+      }
+    ],
+    "language": "C++",
+    "version": "1.0.0",
+    "changelog": {
+      "1.0.0": "Endoscopy use case (tool-tracking ConvLSTM) and a data-free synthetic use case; policy and encode modes."
+    },
+    "holoscan_sdk": {
+      "minimum_required_version": "5.1.0",
+      "tested_versions": [
+        "5.1.0"
+      ]
+    },
+    "platforms": [
+      "x86_64",
+      "aarch64"
+    ],
+    "tags": [
+      "Video",
+      "Encoding",
+      "Healthcare AI",
+      "Computer Vision and Perception"
+    ],
+    "ranking": 0,
+    "requirements": {
+      "data": [
+        {
+          "name": "Holoscan endoscopy sample data",
+          "description": "Endoscopy use case only: use_cases/endoscopy/prepare_data.py downloads the model and converts the video to RGB24.",
+          "url": "https://catalog.ngc.nvidia.com/orgs/nvidia/teams/clara-holoscan/resources/holoscan_endoscopy_sample_data",
+          "version": "20230222"
+        }
+      ]
+    },
+    "default_mode": "default",
+    "modes": {
+      "default": {
+        "description": "Run the endoscopy use case on the prepared sample data and check one policy map per frame. Choose the use case and mode with the command-line options in README.md.",
+        "run": {
+          "command": "\"<holohub_app_bin>/context_aware_encoding\" --use-case endoscopy --data \"<holohub_data_dir>/endoscopy\" --cae policy",
+          "workdir": "holohub_app_bin"
+        }
+      },
+      "ci": {
+        "description": "Data-free check: the synthetic use case on synthetic frames, with no model.",
+        "run": {
+          "command": "\"<holohub_app_bin>/context_aware_encoding\" --use-case synthetic --synthetic true --count 10 --cae policy",
+          "workdir": "holohub_app_bin"
+        }
+      }
+    }
+  }
+}
